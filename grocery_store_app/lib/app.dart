@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:grocery_store_app/routes/route_names.dart';
 import 'package:grocery_store_app/routes/routes.dart';
-import 'package:grocery_store_app/views/screens/auth/splash_screen.dart';
+import 'package:grocery_store_app/features/auth/views/splash_screen.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

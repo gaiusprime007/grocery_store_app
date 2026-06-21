@@ -8,7 +8,7 @@ import 'package:grocery_store_app/views/widgets/animated_searchbar.dart';
 import 'package:grocery_store_app/views/widgets/header.dart';
 import 'package:grocery_store_app/views/widgets/product_card.dart';
 
-import '../../widgets/tabs.dart';
+import '../../../views/widgets/tabs.dart';
 
 class StoreScreen extends StatelessWidget {
   StoreScreen({super.key});
@@ -192,10 +192,11 @@ class StoreScreen extends StatelessWidget {
                     final product = controller.filteredProducts[index];
                     return Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 15.0,
+                        // horizontal: 15.0,
                         vertical: 5,
                       ),
                       child: GestureDetector(
+                        onDoubleTap: () => controller.toggleFavorite,
                         onTap: () => Get.toNamed(RouteNames.productdDetails),
                         child: ProductCard(product: product, isDark: false),
                       ),

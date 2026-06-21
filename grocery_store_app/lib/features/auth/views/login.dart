@@ -18,6 +18,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final phoneNUmber = TextEditingController();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -46,30 +47,49 @@ class LoginScreen extends StatelessWidget {
                       // SizedBox(height: 10),
                       Form(
                         key: controller.loginFormKey,
-                        child: CustomTextField(
-                          label: 'Phone number',
-                          validator: controller.phoneValidator,
-                          controller: controller.loginPhoneController,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(10),
+                        child: Column(
+                          children: [
+                            CustomTextField(
+                              label: 'Phone number',
+                              validator: controller.phoneValidator,
+                              controller: controller.loginPhoneController,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(10),
+                              ],
+                              keyboardType: TextInputType.phone,
+                            ),
+
+                            // TextFormField(
+                            //   controller: phoneNUmber,
+                            //   validator: (value) {
+                            //     if (value == null || value.isEmpty) {
+                            //       return 'This shsould not be empty';
+                            //     }
+                            //     return null;
+                            //   },
+                            //   decoration: InputDecoration(
+                            //     label: Icon(Icons.person),
+                            //     hintText: 'Type here',
+                            //     hintStyle: TextStyle(color: Colors.red),
+                            //   ),
+                            // ),
                           ],
-                          keyboardType: TextInputType.phone,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              SizedBox(height: 20),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  HyperlinkWidget(label: 'Forgot Password', onTapped: () {}),
-                ],
-              ),
+              // SizedBox(height: 20),
 
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.end,
+              //   children: [
+              //     HyperlinkWidget(label: 'Forgot Password', onTapped: () {}),
+              //   ],
+              // ),
               SizedBox(height: 20),
 
               Obx(
@@ -80,6 +100,9 @@ class LoginScreen extends StatelessWidget {
                     );
                     // Check if form is valid
                     if (!isValid) return;
+                    // if (!controller.loginFormKey.currentState!.validate()) {
+                    //   return null;
+                    // }
 
                     // show loader for 3 seconds
                     await controller.simulateDelay();

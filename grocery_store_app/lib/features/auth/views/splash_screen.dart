@@ -1,3 +1,12 @@
+// MOdes
+// Loading state (while fetching and checking currentUser)
+// Once loaded(It navigates to the approprate sccreen)
+// Basically checks if UserSigningIN/UserSignedINSuccessfully/UserSignINFailed
+
+// Requires a block, because there is a stream of data
+// Calls user/me, if user/me fails/ calls refreshtoken, then saves token
+
+
 import 'package:flutter/material.dart';
 import 'package:get/instance_manager.dart';
 import 'package:grocery_store_app/constants/app_colors.dart';

@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:grocery_store_app/repo/auth_repo.dart';
-import 'package:grocery_store_app/services/auth_services.dart';
-import 'package:grocery_store_app/services/storage_services.dart';
-import 'package:grocery_store_app/services/token_manager.dart';
+import 'package:grocery_store_app/features/auth/repo/auth_repo.dart';
 
 class AuthController extends GetxController {
-  final AuthRepo repo = AuthRepo(services: AuthServices(baseUrl: 'baseUrl'));
+  final AuthRepo repo = Get.find<AuthRepo>();
 
   /// Loading indicator for button or API call
   final RxBool isLoading = false.obs;
@@ -111,18 +108,20 @@ class AuthController extends GetxController {
     isLoading.value = false;
   }
 
-  Future<void> authenticate(GlobalKey<FormState> formKey, String phone) async {
+  Future<void> authenticate(GlobalKey<FormState> formKey) async {
     // Validate form
-    if (!await validateForm(formKey)) return null;
+    if (!await validateForm(formKey)) return;
+
+    final phone = phoneController.text.trim();
 
     isLoading.value = true;
     try {
       // await Future.delayed(const Duration(seconds: 2));
-      final exists = await repo.checkUserStatus(phone);
+      // final exists = await repo.checkUserStatus(phone);
 
       await repo.sendOTP(phone);
 
-      if (exists) {}
+      // if (exists) {}
 
       // Navigate to OTP verification page after successful validation
       // Get.toNamed(RouteNames.verifyOtp);
@@ -139,17 +138,17 @@ class AuthController extends GetxController {
 
     try {
       // instance of the repo ina varialble
-      final auth = await repo.verifyOTP(phone: phone, otp: otp);
+      // final auth = await repo.verifyOTP(phone: phone, otp: otp);
 
       // IF auth is cuccessfull, save tokent
-      if (auth != null && auth.user != null) {
-        await TokenManager.saveTokens(
-          accessToken: auth.accessToken ?? '',
-          refreshToken: auth.refreshToken ?? '',
-        );
+      // if (auth != null && auth.user != null) {
+      //   // await TokenManager.saveTokens(
+      //   //   accessToken: auth.accessToken ?? '',
+      //   //   refreshToken: auth.refreshToken ?? '',
+      //   // );
 
-        await StorageManager.saveUser(auth.user!);
-      }
+      //   // await StorageManager.saveUserLo(auth.user!);
+      // }
     } catch (e) {
       print('Unable to verify $e');
     } finally {

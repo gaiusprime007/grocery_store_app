@@ -13,7 +13,7 @@ import 'package:grocery_store_app/views/widgets/review.dart';
 import 'package:grocery_store_app/views/widgets/status.dart';
 import 'package:grocery_store_app/views/widgets/unit.dart';
 
-import '../../widgets/header.dart';
+import '../../../views/widgets/header.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   ProductDetailsScreen({super.key});
@@ -178,25 +178,25 @@ class ProductDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             // Favorite button
-                            Obx(() {
-                              final isFavorite =
-                                  controller
-                                      .getProductById(productId)
-                                      ?.isFavorite ??
-                                  product.isFavorite;
-                              return IconButton(
-                                onPressed: () {
-                                  controller.toggleFavorite(productId);
-                                },
-                                icon: Icon(
-                                  isFavorite
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: isFavorite ? Colors.red : Colors.grey,
-                                  size: 30,
-                                ),
-                              );
-                            }),
+                            // Obx(() {
+                            //   final isFavorite =
+                            //       controller
+                            //           .getProductById(productId)
+                            //           ?.isFavorite ??
+                            //       product.isFavorite;
+                            //   return IconButton(
+                            //     onPressed: () {
+                            //       controller.toggleFavorite(productId);
+                            //     },
+                            //     icon: Icon(
+                            //       isFavorite
+                            //           ? Icons.favorite
+                            //           : Icons.favorite_border,
+                            //       color: isFavorite ? Colors.red : Colors.grey,
+                            //       size: 30,
+                            //     ),
+                            //   );
+                            // }),
                           ],
                         ),
                         const SizedBox(height: 16),

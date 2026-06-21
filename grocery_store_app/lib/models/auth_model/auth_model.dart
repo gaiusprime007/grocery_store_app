@@ -1,14 +1,29 @@
 import 'dart:convert';
-
 import 'package:grocery_store_app/models/auth_model/user_model.dart';
 
-class AuthModel {
+class AuthRequest {
+  final String? phone;
+
+  const AuthRequest({this.phone});
+
+  factory AuthRequest.fromJson(Map<String, dynamic> json) {
+    return AuthRequest(phone: json['phone'] as String?);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {'phone': phone};
+  }
+}
+
+final maps = {"name": "Gaius"};
+
+class AuthResponseModel {
   final String? accessToken;
   final String? refreshToken;
   final bool? isNewUser;
   final UserModel? user;
 
-  const AuthModel({
+  const AuthResponseModel({
     this.accessToken,
     this.refreshToken,
     this.isNewUser,
@@ -16,8 +31,8 @@ class AuthModel {
   });
 
   // Convert from JSON
-  factory AuthModel.fromJson(Map<String, dynamic> json) {
-    return AuthModel(
+  factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
+    return AuthResponseModel(
       accessToken: json['accessToken'] as String?,
       refreshToken: json['refreshToken'] as String?,
       isNewUser: json['isNewUser'] as bool?,
@@ -38,13 +53,13 @@ class AuthModel {
     };
   }
 
-  AuthModel copyWith({
+  AuthResponseModel copyWith({
     String? accessToken,
     String? refreshToken,
     bool? isNewUser,
     UserModel? user,
   }) {
-    return AuthModel(
+    return AuthResponseModel(
       accessToken: accessToken ?? this.accessToken,
       refreshToken: refreshToken ?? this.refreshToken,
       isNewUser: isNewUser ?? this.isNewUser,

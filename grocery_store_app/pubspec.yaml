@@ -40,6 +40,11 @@ dependencies:
   shared_preferences: ^2.5.4
   http: ^1.6.0
   flutter_secure_storage: ^10.0.0
+  flutter_api_services:
+    git:
+      url: https://github.com/gaiusprime007/api_services.git
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.8
 
 dev_dependencies:
   flutter_test:

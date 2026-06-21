@@ -52,25 +52,25 @@ class VerifyOtpScreen extends StatelessWidget {
               SizedBox(height: 30),
 
               CustomButton(
-                // onPressed: () {
-                //   Get.offAllNamed(RouteNames.mainshell);
-                // },
-                onPressed: controller.isLoading.value
-                    ? null
-                    : () async {
-                        final result = await controller.authenticate(
-                          controller.registerFormKey,
-                        );
-                        if (result != null) {
-                          Get.offAllNamed(RouteNames.mainshell);
-                        } else {
-                          Get.snackbar(
-                            'Error',
-                            'Failed to verify OTP. Please try again.',
-                          );
-                        }
-                        return;
-                      },
+                onPressed: () {
+                  Get.offAllNamed(RouteNames.mainshell);
+                },
+                // onPressed: controller.isLoading.value
+                //     ? null
+                //     : () async {
+                //         final result = await controller.authenticate(
+                //           controller.registerFormKey
+                //         );
+                //         if (result != null) {
+                //           Get.offAllNamed(RouteNames.mainshell);
+                //         } else {
+                //           Get.snackbar(
+                //             'Error',
+                //             'Failed to verify OTP. Please try again.',
+                //           );
+                //         }
+                //         return;
+                //       },
                 child: controller.isLoading.value
                     ? CustomProgressIndicator()
                     : Text(

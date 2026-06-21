@@ -1,132 +1,161 @@
-import 'dart:convert';
+// import 'package:grocery_store_app/services/api_client_provider.dart';
+// import 'package:http/http.dart' as http;
 
-import 'package:grocery_store_app/models/auth_model/auth_model.dart';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
-import 'package:http/http.dart' as http;
+// class AuthServices {
+//   final _client = ApiClientProvider.instance;
 
-class AuthServices {
-  // Base url
-  final String baseUrl;
+//   Future<http.Response> requestOtp(String phone) {
+//     final response = _client.request(
+//       isAuthRequest: true,
+//       method: 'POST',
+//       path: '',
+//       body: {'phone': phone},
+//     );
 
-  AuthServices({required this.baseUrl});
+//     return response;
+//   }
+// }
 
-  // Check if user is registered
-  Future<bool> checkUserStatus(String phone) async {
-    final url = Uri.parse('');
 
-    try {
-      final response = await http.get(url);
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['isNewUser']) {
-          return data;
-        }
-      }
-    } catch (e) {
-      print('User check error: $e');
-    }
-    return false;
-  }
 
-  // Send OTP
-  Future<void> sendOtp(String phone) async {
-    // url
-    final url = Uri.parse('');
+// // import 'dart:convert';
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'phone': phone}),
-      );
-      final data = response.statusCode == 200;
-      if (!data) return;
-    } catch (e) {
-      print('Send OTP error: $e');
-      return;
-    }
-  }
+// // import 'package:grocery_store_app/models/auth_model/auth_model.dart';
+// // import 'package:grocery_store_app/models/auth_model/user_model.dart';
+// // import 'package:http/http.dart' as http;
+// // import 'package:http/http.dart';
 
-  Future<AuthModel?> verifyOtp({
-    required String phone,
-    required String otp,
-  }) async {
-    final url = Uri.parse('uri');
+// // class AuthServices {
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'phone': phone, 'otp': otp}),
-      );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return AuthModel.fromJson(data);
-      }
-    } catch (e) {
-      print('Verify OTP error $e');
-    }
-    return null;
-  }
+// //   AuthServices();
 
-  // create user
-  Future<AuthModel?> register(UserModel user) async {
-    // url
-    final url = Uri.parse('');
+// //   factory AuthServices.create() {
+// //     return AuthServices();
+// //   }
 
-    try {
-      final response = await http.post(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(user.toJson()),
-      );
+// //   // Check if user is registered
+// //   Future<bool> checkUserStatus(String phone) async {
+// //     final url = Uri.parse('user');
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(response.body);
-        return AuthModel.fromJson(data);
-      }
-    } catch (e) {
-      print('error creating user $e');
-    }
-    return null;
-  }
+// //     try {
+// //       final response = await http.get(url);
 
-  // Fetch user
-  Future<UserModel?> fetchUser(int id) async {
-    final url = Uri.parse(baseUrl);
+// //       if (response.statusCode == 200) {
+// //         final data = jsonDecode(response.body);
+// //         if (data['isNewUser']) {
+// //           return data;
+// //         }
 
-    try {
-      final response = await http.get(url);
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return UserModel.fromJson(data);
-      }
-    } catch (e) {
-      print('unable to fetch user $e');
-    }
-    return null;
-  }
+        
+// //       }
+// //     } catch (e) {
+// //       print('User check error: $e');
+// //     }
+// //     return false;
+// //   }
 
-  // Update user
-  Future<UserModel?> updateUser(UserModel user) async {
-    final url = Uri.parse('');
+ 
 
-    try {
-      final response = await http.patch(
-        url,
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(user.toJson()),
-      );
+// //   // Send OTP
+// //   Future<Map<String, dynamic>> requestOtp(String phone) async {
+// //     // url
+// //     // Endpoint
+// //     final url = Uri.parse('');
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return UserModel.fromJson(data);
-      }
-    } catch (e) {
-      print('unable to update user profile $e');
-    }
-    return null;
-  }
-}
+// //     final Map<String, String> header = {'Content-Type': 'application/json'};
+
+// //     try {
+// //       final response = await http.post(url, headers: header);
+
+// //       final resp = response.body as Map<String, dynamic>;
+
+// //       return _handleApiRespnse(response, AuthRequest.fromJson(resp));
+
+// //       // if (!data) return;
+// //     } catch (e) {
+// //       print('Send OTP error: $e');
+// //       rethrow;
+// //     }
+// //   }
+
+// //   Future<AuthResponseModel?> verifyOtp({
+// //     required String phone,
+// //     required String otp,
+// //   }) async {
+// //     final url = Uri.parse('uri');
+
+// //     try {
+// //       final response = await http.post(
+// //         url,
+// //         headers: {'Content-Type': 'application/json'},
+// //       );
+
+// //       if (response.statusCode == 200) {
+// //         final data = jsonDecode(response.body);
+// //         return AuthResponseModel.fromJson(data);
+// //       }
+// //     } catch (e) {
+// //       print('Verify OTP error $e');
+// //     }
+// //     return null;
+// //     // rethrow;
+// //   }
+
+// //   // create user
+// //   Future<AuthResponseModel?> register(UserModel user) async {
+// //     // url
+// //     final url = Uri.parse('');
+
+// //     try {
+// //       final response = await http.post(
+// //         url,
+// //         headers: {'Content-Type': 'application/json'},
+// //         // body: jsonEncode(user.toJson()),
+// //       );
+
+// //       if (response.statusCode == 200 || response.statusCode == 201) {
+// //         final data = jsonDecode(response.body);
+// //         return AuthResponseModel.fromJson(data);
+// //       }
+// //     } catch (e) {
+// //       print('error creating user $e');
+// //     }
+// //     return null;
+// //   }
+
+// //   // Fetch user
+// // }
+// //  Map<String, dynamic> _handleApiRespnse(Response resp, dynamic jsonData) {
+// //     switch (resp.statusCode) {
+// //       case 200:
+// //         print('[UserServices]  SUCCESS.${resp.body}');
+// //         jsonData = json.decode(resp.body);
+// //         return jsonData;
+
+// //       case 400:
+// //         print('[UserServices]   BAD REQUEST (400)');
+// //         throw Exception('Bad request: ${resp.body}');
+
+// //       case 401:
+// //         print('[UserServices]   UNAUTHORIZED (401) - Token invalid/expired');
+// //         throw Exception('Unauthorized: Token invalid');
+
+// //       case 403:
+// //         print('[UserServices]  FORBIDDEN (403) - Access denied');
+// //         throw Exception('Forbidden: ${resp.statusCode}');
+
+// //       case 404:
+// //         print('[UserServices] ❓ NOT FOUND (404)');
+// //         throw Exception('User not found');
+
+// //       case 500:
+// //         print('[UserServices]  SERVER ERROR (500)');
+// //         throw Exception('Server error: ${resp.body}');
+
+// //       default:
+// //         print('[UserServices]   UNHANDLED STATUS: ${resp.statusCode}');
+// //         throw Exception('Unexpected error: ${resp.statusCode} ${resp.body}');
+// //     }
+// //   }

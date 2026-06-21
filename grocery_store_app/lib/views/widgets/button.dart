@@ -9,6 +9,7 @@ class CustomButton extends StatelessWidget {
   final double? width;
   final double? height;
   final bool? adjustabeWidth;
+  final bool isSecondary;
 
   const CustomButton({
     super.key,
@@ -18,6 +19,7 @@ class CustomButton extends StatelessWidget {
     this.adjustabeWidth = false,
     this.width,
     this.height,
+    this.isSecondary = false,
   });
 
   @override
@@ -33,12 +35,18 @@ class CustomButton extends StatelessWidget {
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
             foregroundColor: AppColors.primary,
-            backgroundColor: AppColors.primary,
+            backgroundColor: isSecondary
+                ? AppColors.background
+                : AppColors.primary,
             disabledBackgroundColor: theme.colorScheme.onSurface.withOpacity(
               0.12,
             ),
             elevation: 0,
             shape: RoundedRectangleBorder(
+              side: BorderSide(
+                color: isSecondary ? AppColors.primary : AppColors.surface,
+              ),
+
               borderRadius: BorderRadius.circular(30),
             ),
           ),

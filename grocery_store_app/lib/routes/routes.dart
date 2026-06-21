@@ -3,20 +3,26 @@ import 'package:grocery_store_app/configs/bindings/auth_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/cart_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/counter_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/otp_bindings.dart';
+import 'package:grocery_store_app/configs/bindings/profile_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/search_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/splash_bindings.dart';
 import 'package:grocery_store_app/configs/bindings/store_bindings.dart';
 import 'package:grocery_store_app/routes/route_names.dart';
-import 'package:grocery_store_app/views/screens/auth/login.dart';
-import 'package:grocery_store_app/views/screens/auth/register.dart';
-import 'package:grocery_store_app/views/screens/auth/splash_screen.dart';
-import 'package:grocery_store_app/views/screens/auth/verify_otp.dart';
+import 'package:grocery_store_app/features/auth/views/login.dart';
+import 'package:grocery_store_app/features/auth/views/register.dart';
+import 'package:grocery_store_app/features/auth/views/splash_screen.dart';
+import 'package:grocery_store_app/features/auth/views/verify_otp.dart';
+import 'package:grocery_store_app/views/screens/profile/edit_profile.dart';
+import 'package:grocery_store_app/views/screens/profile/help_support.dart';
+import 'package:grocery_store_app/views/screens/profile/order_history.dart';
+import 'package:grocery_store_app/views/screens/profile/payment_method.dart';
 import 'package:grocery_store_app/views/screens/profile/profile.dart';
 import 'package:grocery_store_app/views/screens/cart/cart.dart';
 import 'package:grocery_store_app/views/screens/mainshell/mainshell.dart';
 import 'package:grocery_store_app/views/screens/orders/orders.dart';
-import 'package:grocery_store_app/views/screens/store/product_details.dart';
-import 'package:grocery_store_app/views/screens/store/store.dart';
+import 'package:grocery_store_app/views/screens/profile/settings.dart';
+import 'package:grocery_store_app/features/store/view/product_details.dart';
+import 'package:grocery_store_app/features/store/view/store.dart';
 
 class AppRoutes {
   static final appRoutes = <GetPage>[
@@ -51,7 +57,7 @@ class AppRoutes {
 
     GetPage(
       name: RouteNames.mainshell,
-      bindings: [SearchBarBindings(), StoreBindings()],
+      bindings: [SearchBarBindings(), StoreBindings(), ProfileBindings()],
       page: () => Mainshell(),
       transition: Transition.cupertino,
     ),
@@ -96,9 +102,20 @@ class AppRoutes {
 
     GetPage(
       name: RouteNames.profile,
-      bindings: [SearchBarBindings(), StoreBindings()],
+      bindings: [SearchBarBindings(), StoreBindings(), ProfileBindings()],
       page: () => ProfileScreen(),
       transition: Transition.cupertino,
     ),
+
+    GetPage(
+      name: RouteNames.editProfile,
+      bindings: [ProfileBindings()],
+      page: () => EditProfileScreen(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(name: RouteNames.orderHistory, page: () => OrderHistory()),
+    GetPage(name: RouteNames.paymentMethod, page: () => PaymentMethodScreen()),
+    GetPage(name: RouteNames.helpAndSupport, page: () => HelpSupportScreen()),
+    GetPage(name: RouteNames.setting, page: () => SettingsScreen()),
   ];
 }

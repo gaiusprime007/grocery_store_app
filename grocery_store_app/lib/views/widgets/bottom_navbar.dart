@@ -15,13 +15,13 @@ class FloatingBottomNavbar extends StatelessWidget {
       width: screenWidth * 0.93,
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
-        color: Colors.white,
+        border: Border.all(color: AppColors.primary),
+        color: AppColors.primary,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Obx(
         () => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -80,13 +80,13 @@ class FloatingBottomNavbar extends StatelessWidget {
               children: [
                 Icon(
                   isActive ? activeIcon : icon,
-                  size: 24,
-                  color: isActive ? AppColors.primary : Colors.grey.shade600,
+                  size: isActive ? 22 : 18,
+                  color: isActive ? Colors.white : AppColors.border,
                 ),
                 if (showBadge && badgeCount > 0)
                   Positioned(
-                    right: -6,
-                    top: -4,
+                    right: -15,
+                    top: -10,
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: const BoxDecoration(
@@ -114,9 +114,9 @@ class FloatingBottomNavbar extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                color: isActive ? AppColors.primary : Colors.grey.shade600,
+                color: isActive ? Colors.white : AppColors.border,
               ),
             ),
           ],

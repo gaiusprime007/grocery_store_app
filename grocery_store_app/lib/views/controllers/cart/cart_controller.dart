@@ -3,15 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:grocery_store_app/models/cart/cart_items_model.dart';
-import 'package:grocery_store_app/models/cart/cart_model.dart';
 import 'package:grocery_store_app/models/products/product_model.dart';
 
 class CartController extends GetxController {
   // Reactive cart items list
-  final RxList<CartItemsModel> _cartItems = <CartItem>[].obs;
+  final RxList<CartItemsModel> _cartItems = <CartItemsModel>[].obs;
   
   // Getter for cart items (immutable)
-  List<CartItem> get cartItems => _cartItems.toList();
+  List<CartItemsModel> get cartItems => _cartItems.toList();
   
   // Get cart item count
   RxInt get totalItems => RxInt(
@@ -28,35 +27,35 @@ class CartController extends GetxController {
   
   // Get item count for specific product
   int getProductQuantity(int productId) {
-    final item = _cartItems.firstWhereOrNull((item) => item.productId == productId);
+    final item = _cartItems.firstWhereOrNull((item) => item.product!.id == productId);
     return item?.quantity ?? 0;
   }
   
   // Check if product is in cart
   bool isProductInCart(int productId) {
-    return _cartItems.any((item) => item.productId == productId);
+    return _cartItems.any((item) => item.product!.id == productId);
   }
   
   // Get cart item by product ID
-  CartItem? getCartItem(int productId) {
-    return _cartItems.firstWhereOrNull((item) => item.productId == productId);
+  CartItemsModel? getCartItem(int productId) {
+    return _cartItems.firstWhereOrNull((item) => item.product!.id == productId);
   }
   
   // Add product to cart
-  void addToCart(Product product, {int quantity = 1}) {
-    final existingIndex = _cartItems.indexWhere((item) => item.productId == product.id);
+  void addToCart(ProductModel product, {int quantity = 1}) {
+    final existingIndex = _cartItems.indexWhere((item) => item.product!.id == product.id);
     
     if (existingIndex >= 0) {
       // Product exists, update quantity
       final existingItem = _cartItems[existingIndex];
-      _cartItems[existingIndex] = existingItem.copyWith(
+      _cartItems[existingIndex] = existingItem.copywith(
         quantity: existingItem.quantity + quantity,
       );
     } else {
       // Product doesn't exist, add new item
-      _cartItems.add(CartItem(
+      _cartItems.add(CartItemsModel(
         product: product,
-        quantity: quantity,
+        quantity: quantity, price: 1,
       ));
     }
     
@@ -65,9 +64,9 @@ class CartController extends GetxController {
   }
   
   // Add to cart with dialog option
-  void addToCartWithDialog(Product product, BuildContext context) {
-    if (isProductInCart(product.id)) {
-      increaseQuantity(product.id);
+  void addToCartWithDialog(ProductModel product, BuildContext context) {
+    if (isProductInCart(product.id!)) {
+      increaseQuantity(product.id!);
       return;
     }
     
@@ -95,7 +94,7 @@ class CartController extends GetxController {
   
   // Remove product from cart
   void removeFromCart(int productId) {
-    _cartItems.removeWhere((item) => item.productId == productId);
+    _cartItems.removeWhere((item) => item.product!.id == productId);
     _showSuccessSnackbar('Item removed from cart');
     update();
   }
@@ -109,7 +108,7 @@ class CartController extends GetxController {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Remove Item'),
-        content: Text('Remove "${item.product.name}" from your cart?'),
+        content: Text('Remove "${item.product!.name}" from your cart?'),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
@@ -137,11 +136,11 @@ class CartController extends GetxController {
       return;
     }
     
-    final existingIndex = _cartItems.indexWhere((item) => item.productId == productId);
+    final existingIndex = _cartItems.indexWhere((item) => item.product!.id== productId);
     
     if (existingIndex >= 0) {
       final existingItem = _cartItems[existingIndex];
-      _cartItems[existingIndex] = existingItem.copyWith(
+      _cartItems[existingIndex] = existingItem.copywith(
         quantity: newQuantity,
       );
     }
@@ -151,7 +150,7 @@ class CartController extends GetxController {
   
   // Increase quantity by 1
   void increaseQuantity(int productId) {
-    final existingIndex = _cartItems.indexWhere((item) => item.productId == productId);
+    final existingIndex = _cartItems.indexWhere((item) => item.product!.id == productId);
     
     if (existingIndex >= 0) {
       final existingItem = _cartItems[existingIndex];
@@ -161,7 +160,7 @@ class CartController extends GetxController {
   
   // Decrease quantity by 1
   void decreaseQuantity(int productId) {
-    final existingIndex = _cartItems.indexWhere((item) => item.productId == productId);
+    final existingIndex = _cartItems.indexWhere((item) => item.product!.id == productId);
     
     if (existingIndex >= 0) {
       final existingItem = _cartItems[existingIndex];

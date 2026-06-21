@@ -35,7 +35,7 @@ class StoreController extends GetxController {
   final RxString searchQuery = ''.obs;
 
    // Add this for current product details
-  final Rx<Product?> currentProduct = Rx<Product?>(null);
+  final Rx<ProductModel?> currentProduct = Rx<ProductModel?>(null);
 
   @override
   void onInit() {
@@ -49,7 +49,7 @@ class StoreController extends GetxController {
   }
 
   // Add this method to get a single product by ID
-  Product? getProductById(int id) {
+  ProductModel? getProductById(int id) {
     return allProducts.firstWhereOrNull((product) => product.id == id);
   }
 
@@ -59,22 +59,22 @@ class StoreController extends GetxController {
   }
 
   // Add this method to get product by ID or return a default
-  Product getProductDetails(int id) {
+  ProductModel getProductDetails(int id) {
     final product = getProductById(id);
     if (product != null) {
       return product;
     }
     
     // Return a default product if not found
-    return Product(
+    return ProductModel(
       id: id,
       name: 'Fresh Vegetables Mix',
-      farmName: 'Green Valley Farm',
+      supplier: 'Green Valley Farm',
       price: 12.99,
       imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=300&fit=crop',
       status: 'In Stock',
-      rating: 4.8,
-      category: 'Vegetables',
+      ratings: 4.8,
+      // category: 'Vegetables',
       unit: 'kg',
       description: 'Fresh seasonal vegetables harvested daily from our organic farm. Includes a mix of leafy greens, peppers, and root vegetables.',
       isOrganic: true,
@@ -102,9 +102,9 @@ class StoreController extends GetxController {
       filteredProducts.value = allProducts
           .where(
             (product) =>
-                product.name.toLowerCase().contains(query.toLowerCase()) ||
-                product.farmName.toLowerCase().contains(query.toLowerCase()) ||
-                product.category.toLowerCase().contains(query.toLowerCase()),
+                product.name!.toLowerCase().contains(query.toLowerCase()) ||
+                product.supplier!.toLowerCase().contains(query.toLowerCase()) ||
+                product.category!.name!.toLowerCase().contains(query.toLowerCase()),
           )
           .toList();
     }
@@ -113,19 +113,19 @@ class StoreController extends GetxController {
   void toggleFavorite(int productId) {
     final index = allProducts.indexWhere((p) => p.id == productId);
     if (index != -1) {
-      allProducts[index] = Product(
+      allProducts[index] = ProductModel(
         id: allProducts[index].id,
         name: allProducts[index].name,
-        farmName: allProducts[index].farmName,
+        supplier: allProducts[index].supplier,
         price: allProducts[index].price,
         imageUrl: allProducts[index].imageUrl,
         status: allProducts[index].status,
-        rating: allProducts[index].rating,
+        ratings: allProducts[index].ratings,
         category: allProducts[index].category,
         unit: allProducts[index].unit,
         description: allProducts[index].description,
         isOrganic: allProducts[index].isOrganic,
-        isFavorite: !allProducts[index].isFavorite,
+        isFavorite: !(allProducts[index].isFavorite ?? false),
       );
       // Update filtered list too
       final filteredIndex = filteredProducts.indexWhere(
@@ -142,8 +142,8 @@ class StoreController extends GetxController {
     }
   }
 
-  List<String> get categories {
-    final allCats = allProducts.map((p) => p.category).toSet().toList();
-    return ['All', ...allCats];
-  }
+  // List<String> get categories {
+  //   final allCats = allProducts.map((p) => p.category).toSet().toList();
+  //   return ['All', ...allCats];
+  // }
 }

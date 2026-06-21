@@ -1,44 +1,45 @@
-// storage/storage_manager.dart
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
+// // storage/storage_manager.dart
+// import 'dart:convert';
+// import 'package:shared_preferences/shared_preferences.dart';
+// import 'package:grocery_store_app/models/auth_model/user_model.dart';
 
-class StorageManager {
-  static const _userKey = 'logged_in_user';
-  static const _isLoggedInKey = 'is_logged_in';
+// class StorageManager {
+//   static const _userKey = 'logged_in_user';
+//   static const _isLoggedInKey = 'is_logged_in';
 
-  /// Save user
-  static Future<void> saveUser(UserModel user) async {
-    final prefs = await SharedPreferences.getInstance();
+ 
 
-    await prefs.setString(
-      _userKey,
-      jsonEncode(user.toJson()),
-    );
+ 
 
-    await prefs.setBool(_isLoggedInKey, true);
-  }
+//   /// Save user
+//   Future<void> saveUserLocally(UserModel user) async {
+//     final prefs = await SharedPreferences.getInstance();
 
-  /// Get user
-  static Future<UserModel?> getUser() async {
-    final prefs = await SharedPreferences.getInstance();
+//     await prefs.setString(_userKey, jsonEncode(user.toJson()));
 
-    final data = prefs.getString(_userKey);
+//     await prefs.setBool(_isLoggedInKey, true);
+//   }
 
-    if (data == null) return null;
+//   /// Get user
+//   static Future<UserModel?> getLocalUser() async {
+//     final prefs = await SharedPreferences.getInstance();
 
-    return UserModel.fromJson(jsonDecode(data));
-  }
+//     final data = prefs.getString(_userKey);
 
-  /// Check login state
-  static Future<bool> isLoggedIn() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_isLoggedInKey) ?? false;
-  }
+//     if (data == null) return null;
 
-  /// Clear session
-  static Future<void> clearSession() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-  }
-}
+//     return UserModel.fromJson(jsonDecode(data));
+//   }
+
+//   /// Check login state
+//   Future<bool> isLoggedIn() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     return prefs.getBool(_isLoggedInKey) ?? false;
+//   }
+
+//   /// Clear session
+//   Future<void> clearSession() async {
+//     final prefs = await SharedPreferences.getInstance();
+//     await prefs.clear();
+//   }
+// }
