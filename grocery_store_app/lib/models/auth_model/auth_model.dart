@@ -1,72 +1,56 @@
-import 'dart:convert';
 import 'package:grocery_store_app/models/auth_model/user_model.dart';
 
-class AuthRequest {
-  final String? phone;
+/// Auth responses. REWRITTEN to the live contract:
+///   `/auth/request-otp`  -> { success, message, expires_at, dev_otp? }
+///   `/auth/verify-otp`   -> { success, message, token, user }
+/// (Old `accessToken`/`refreshToken` model in git — this API issues a single
+/// JWT `token` and has no refresh token.)
+class OtpRequestResult {
+  final bool success;
+  final String? message;
+  final String? expiresAt;
 
-  const AuthRequest({this.phone});
+  /// Dev-only OTP echoed by the backend (useful for the demo / no SMS gateway).
+  final String? devOtp;
 
-  factory AuthRequest.fromJson(Map<String, dynamic> json) {
-    return AuthRequest(phone: json['phone'] as String?);
-  }
+  const OtpRequestResult({
+    required this.success,
+    this.message,
+    this.expiresAt,
+    this.devOtp,
+  });
 
-  Map<String, dynamic> toJson() {
-    return {'phone': phone};
+  factory OtpRequestResult.fromJson(Map<String, dynamic> json) {
+    return OtpRequestResult(
+      success: json['success'] == true,
+      message: json['message'] as String?,
+      expiresAt: json['expires_at'] as String?,
+      devOtp: json['dev_otp']?.toString(),
+    );
   }
 }
 
-final maps = {"name": "Gaius"};
-
 class AuthResponseModel {
-  final String? accessToken;
-  final String? refreshToken;
-  final bool? isNewUser;
+  final bool success;
+  final String? message;
+  final String? token;
   final UserModel? user;
 
   const AuthResponseModel({
-    this.accessToken,
-    this.refreshToken,
-    this.isNewUser,
+    required this.success,
+    this.message,
+    this.token,
     this.user,
   });
 
-  // Convert from JSON
   factory AuthResponseModel.fromJson(Map<String, dynamic> json) {
     return AuthResponseModel(
-      accessToken: json['accessToken'] as String?,
-      refreshToken: json['refreshToken'] as String?,
-      isNewUser: json['isNewUser'] as bool?,
-
-      user: json['user'] != null
+      success: json['success'] == true,
+      message: json['message'] as String?,
+      token: json['token'] as String?,
+      user: json['user'] is Map<String, dynamic>
           ? UserModel.fromJson(json['user'] as Map<String, dynamic>)
           : null,
     );
   }
-
-  // toJson methonf
-  Map<String, dynamic> toJson() {
-    return {
-      'accessToken': accessToken,
-      'refreshToken': refreshToken,
-      'isNewUser': isNewUser,
-      'user': user,
-    };
-  }
-
-  AuthResponseModel copyWith({
-    String? accessToken,
-    String? refreshToken,
-    bool? isNewUser,
-    UserModel? user,
-  }) {
-    return AuthResponseModel(
-      accessToken: accessToken ?? this.accessToken,
-      refreshToken: refreshToken ?? this.refreshToken,
-      isNewUser: isNewUser ?? this.isNewUser,
-      user: user ?? this.user,
-    );
-  }
-
-  @override
-  String toString() => jsonEncode(toJson());
 }

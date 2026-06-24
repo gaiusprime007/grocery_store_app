@@ -1,36 +1,41 @@
 import 'package:equatable/equatable.dart';
-import 'package:grocery_store_app/models/products/product_model.dart';
 
+/// Things that happen on the store screen. (Rewritten — the old file modelled
+/// *states* as events, e.g. `StoreLoaded`. A Bloc is right here: search needs
+/// debounce and the list paginates.)
 sealed class StoreEvent extends Equatable {
+  const StoreEvent();
   @override
   List<Object?> get props => [];
 }
 
-// Store in loading state
-class StoreLoading extends StoreEvent {}
-
-//Loaded successfully
-
-class StoreLoaded extends StoreEvent {
-  final List<ProductModel>? products;
-
-  StoreLoaded(this.products);
-
-   @override
-  List<Object?> get props => [products];
+/// First load — fetch categories + first page of products.
+class StoreStarted extends StoreEvent {
+  const StoreStarted();
 }
 
+/// Pull-to-refresh.
+class StoreRefreshed extends StoreEvent {
+  const StoreRefreshed();
+}
 
-// Loaded but empty
-class StoreLoadedWithNoData extends StoreEvent {}
+/// A category chip was tapped (`null` = "All").
+class StoreCategorySelected extends StoreEvent {
+  final String? categoryId;
+  const StoreCategorySelected(this.categoryId);
+  @override
+  List<Object?> get props => [categoryId];
+}
 
+/// Search box text changed (debounced in the bloc).
+class StoreSearchChanged extends StoreEvent {
+  final String query;
+  const StoreSearchChanged(this.query);
+  @override
+  List<Object?> get props => [query];
+}
 
-// Failed to Load
-class StoreFailedToLoad extends StoreEvent {
-  final String? message;
-
-  StoreFailedToLoad(this.message);
-
-   @override
-  List<Object?> get props => [message];
+/// Reached the end of the list — load the next page.
+class StoreLoadMore extends StoreEvent {
+  const StoreLoadMore();
 }

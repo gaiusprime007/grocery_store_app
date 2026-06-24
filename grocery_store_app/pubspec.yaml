@@ -34,9 +34,8 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  get: ^4.7.3
+  # get: ^4.7.3   # ⛔️ GetX removed — migrated to flutter_bloc + Navigator
   pin_code_fields: ^8.0.1
-  flutter_otp_text_field: ^1.5.1+1
   shared_preferences: ^2.5.4
   http: ^1.6.0
   flutter_secure_storage: ^10.0.0
@@ -45,6 +44,14 @@ dependencies:
       url: https://github.com/gaiusprime007/api_services.git
   flutter_bloc: ^9.1.1
   equatable: ^2.0.8
+  get_it: ^9.2.1
+  cached_network_image: ^3.4.1
+  intl: ^0.20.2
+  webview_flutter: ^4.14.0
+  uuid: ^4.5.1
+  bloc_concurrency: ^0.3.0
+  stream_transform: ^2.1.1
+  logger: ^2.7.0
 
 dev_dependencies:
   flutter_test:

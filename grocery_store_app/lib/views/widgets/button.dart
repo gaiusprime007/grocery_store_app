@@ -38,7 +38,7 @@ class CustomButton extends StatelessWidget {
             backgroundColor: isSecondary
                 ? AppColors.background
                 : AppColors.primary,
-            disabledBackgroundColor: theme.colorScheme.onSurface.withOpacity(
+            disabledBackgroundColor: theme.colorScheme.onSurface.withValues(alpha: 
               0.12,
             ),
             elevation: 0,

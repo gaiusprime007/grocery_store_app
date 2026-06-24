@@ -1,38 +1,59 @@
-import 'dart:convert';
+import 'package:equatable/equatable.dart';
 
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
+import 'cart_items_model.dart';
 
-class CartModel {
-  final int? id;
-  final UserModel? userId;
-  final String? status;
+/// Cart — `GET /cart`. The spec defines the line-item shape; the cart envelope
+/// shape isn't fully specified, so we parse defensively: items may live under
+/// `items`, `cart_items`, or be the top-level list. Totals are derived if the
+/// backend doesn't send them. (Old version coupled to UserModel; in git.)
+class CartModel extends Equatable {
+  final String? id;
+  final List<CartItemsModel> items;
+  final double? totalAmount;
 
-  const CartModel({this.id, this.status, this.userId});
+  const CartModel({this.id, this.items = const [], this.totalAmount});
 
-  // Convert to JSon
-  Map<String, dynamic> toJson() {
-    return {'id': id, 'user_i': userId?.toJson(), 'status': status};
-  }
+  bool get isEmpty => items.isEmpty;
+  int get itemCount => items.fold(0, (sum, i) => sum + i.quantity);
 
-  // Convert from Json
-  factory CartModel.fromJson(Map<String, dynamic> json) {
+  /// Sum of line totals; prefer the server total when present.
+  double get subtotal =>
+      totalAmount ?? items.fold(0.0, (sum, i) => sum + i.lineTotal);
+
+  factory CartModel.fromJson(dynamic json) {
+    // Top-level list response.
+    if (json is List) {
+      return CartModel(items: _parseItems(json));
+    }
+    final map = json as Map<String, dynamic>;
+    final rawItems = map['items'] ?? map['cart_items'] ?? map['data'];
     return CartModel(
-      id: json['id'] as int?,
-      status: json['status'] as String?,
-      userId: json['user'] != null
-          ? UserModel.fromJson(json['user'] as Map<String, dynamic>)
-          : null,
+      id: map['id']?.toString(),
+      items: _parseItems(rawItems),
+      totalAmount: (map['total_amount'] as num?)?.toDouble(),
     );
   }
 
-  CartModel copyWith({int? id, String? status, UserModel? userId}) {
+  static List<CartItemsModel> _parseItems(dynamic raw) {
+    if (raw is! List) return const [];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(CartItemsModel.fromJson)
+        .toList();
+  }
+
+  CartModel copyWith({
+    String? id,
+    List<CartItemsModel>? items,
+    double? totalAmount,
+  }) {
     return CartModel(
       id: id ?? this.id,
-      status: status ?? this.status,
-      userId: userId ?? this.userId,
+      items: items ?? this.items,
+      totalAmount: totalAmount ?? this.totalAmount,
     );
   }
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props => [id, items, totalAmount];
 }

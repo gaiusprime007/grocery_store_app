@@ -1,122 +1,88 @@
-import 'dart:convert';
+import 'package:equatable/equatable.dart';
 
-import 'package:grocery_store_app/models/products/category_model.dart';
-
-class ProductModel {
-  final int? id;
-  final CategoryModel? category;
+/// Product — `/products`, `/products/{id}`, `/products/admin/all`.
+///
+/// REWRITTEN to the live API schema:
+///   id(string), name, description, price(number), category_id(string),
+///   stock(int), image_url.
+/// The old model used `int id`, camelCase keys, and invented fields
+/// (`supplier`, `isOrganic`, `ratings`, `status`) the API never sends — UI that
+/// force-unwrapped those would crash. Convenience getters below derive the
+/// display values (e.g. [inStock]) from real fields. (Old version in git.)
+class ProductModel extends Equatable {
+  final String? id;
   final String? name;
-  final String? supplier; //Add to API
   final String? description;
   final double? price;
-  final double? discountPrice;
-  final String? unit;
+  final String? categoryId;
+  final int? stock;
   final String? imageUrl;
-  final String? status;
-  final bool? isActive;
-  final bool? isOrganic;
-  final bool? isFavorite;
-  final double? ratings;
 
   const ProductModel({
     this.id,
-    this.category,
     this.name,
-    this.supplier,
     this.description,
-    this.status,
     this.price,
-    this.discountPrice,
-    this.ratings,
-    this.unit,
+    this.categoryId,
+    this.stock,
     this.imageUrl,
-    this.isActive,
-    this.isFavorite,
-    this.isOrganic,
   });
+
+  /// Derived display helpers (replaces the old non-existent `status` field).
+  bool get inStock => (stock ?? 0) > 0;
+  String get availabilityLabel => inStock ? 'In Stock' : 'Out of Stock';
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      id: json['id'] as int?,
+      id: json['id']?.toString(),
       name: json['name'] as String?,
-      supplier: json['supplier'] as String?,
       description: json['description'] as String?,
-      status: json['status'] as String?,
-      unit: json['unit'] as String?,
-      imageUrl: json['imageUrl'] as String?,
-
-      // Nested category
-      category: json['category'] !=null ?
-      CategoryModel.fromJson(json['category'] as Map<String, dynamic>) : null,
-
-      // Number safe conversion
       price: json['price'] != null ? (json['price'] as num).toDouble() : null,
-      discountPrice: json['discount_price'] != null ? (json['discount_price'] as num).toDouble() : null,
-      ratings: json['ratings'] != null ? (json['ratings'] as num).toDouble() : null,
-
-      // Bool,
-      isFavorite: json['isFavorite'] as bool?,
-      isOrganic: json['isOrganic'] as bool?,
-      isActive: json['isActive'] as bool?
+      categoryId: json['category_id']?.toString(),
+      stock: json['stock'] != null ? (json['stock'] as num).toInt() : null,
+      imageUrl: json['image_url'] as String?,
     );
   }
 
+  /// Body for create (`POST /products/admin/all`).
+  Map<String, dynamic> toCreateJson() => {
+    'name': name,
+    'description': description,
+    'price': price,
+    'category_id': categoryId,
+    'stock': stock,
+    'image_url': imageUrl,
+  };
 
-  // To Json
-   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'supplier': supplier,
-      'description': description,
-      'status': status,
-      'unit': unit,
-      'imageUrl': imageUrl,
-      'price': price,
-      'discountPrice': discountPrice,
-      'ratings': ratings,
-      'isActive': isActive,
-      'isOrganic': isOrganic,
-      'isFavorite': isFavorite,
-      'category': category?.toJson(),
-    };
-  }
+  /// Body for update (`PATCH /products/admin/{id}` — no category_id).
+  Map<String, dynamic> toUpdateJson() => {
+    if (name != null) 'name': name,
+    if (description != null) 'description': description,
+    if (price != null) 'price': price,
+    if (stock != null) 'stock': stock,
+    if (imageUrl != null) 'image_url': imageUrl,
+  };
 
-  // Copywhith
   ProductModel copyWith({
-    int? id,
-    CategoryModel? category,
+    String? id,
     String? name,
-    String? supplier,
     String? description,
-    String? status,
     double? price,
-    double? discountPrice,
-    double? ratings,
-    String? unit,
+    String? categoryId,
+    int? stock,
     String? imageUrl,
-    bool? isActive,
-    bool? isOrganic,
-    bool? isFavorite,
   }) {
     return ProductModel(
       id: id ?? this.id,
-      category: category ?? this.category,
       name: name ?? this.name,
-      supplier: supplier ?? this.supplier,
       description: description ?? this.description,
-      status: status ?? this.status,
       price: price ?? this.price,
-      discountPrice: discountPrice ?? this.discountPrice,
-      ratings: ratings ?? this.ratings,
-      unit: unit ?? this.unit,
+      categoryId: categoryId ?? this.categoryId,
+      stock: stock ?? this.stock,
       imageUrl: imageUrl ?? this.imageUrl,
-      isActive: isActive ?? this.isActive,
-      isOrganic: isOrganic ?? this.isOrganic,
-      isFavorite: isFavorite ?? this.isFavorite,
     );
   }
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props => [id, name, description, price, categoryId, stock, imageUrl];
 }

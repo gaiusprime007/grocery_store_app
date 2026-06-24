@@ -1,31 +1,45 @@
-class CategoryModel {
-  final int? id;
+import 'package:equatable/equatable.dart';
+
+/// Category — `/categories`. REWRITTEN: string id + snake_case (`image_url`),
+/// plus `description` which the API provides. (Old `int id` version in git.)
+class CategoryModel extends Equatable {
+  final String? id;
   final String? name;
+  final String? description;
   final String? imageUrl;
 
-  const CategoryModel({this.id, this.name, this.imageUrl});
+  const CategoryModel({this.id, this.name, this.description, this.imageUrl});
 
-  // Convert from Json
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
-      id: json['id'] as int?,
+      id: json['id']?.toString(),
       name: json['name'] as String?,
-      imageUrl: json['imageUrl'] as String?,
+      description: json['description'] as String?,
+      imageUrl: json['image_url'] as String?,
     );
   }
 
-  // convert to json
-  Map<String, dynamic> toJson() {
-    return {'id': id, 'name': name, 'imageUrl': imageUrl};
-  }
+  Map<String, dynamic> toJson() => {
+    if (id != null) 'id': id,
+    'name': name,
+    'description': description,
+    'image_url': imageUrl,
+  };
 
-  // CopyWith Immutability
-  CategoryModel copyWith({int? id, String? name, String? imageUrl}) {
+  CategoryModel copyWith({
+    String? id,
+    String? name,
+    String? description,
+    String? imageUrl,
+  }) {
     return CategoryModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      imageUrl: imageUrl ?? this.imageUrl
-
+      description: description ?? this.description,
+      imageUrl: imageUrl ?? this.imageUrl,
     );
   }
+
+  @override
+  List<Object?> get props => [id, name, description, imageUrl];
 }

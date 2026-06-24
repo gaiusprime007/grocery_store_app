@@ -1,77 +1,46 @@
-import 'dart:convert';
-import 'package:grocery_store_app/models/orders/orders_model.dart';
-import 'package:grocery_store_app/models/products/product_model.dart';
+import 'package:equatable/equatable.dart';
 
-class OrderItemsModel {
-  final int? id;
-  final OrdersModel? order;
+import '../products/product_model.dart';
+
+/// Order line item. REWRITTEN: string ids + snake_case, decoupled from the
+/// circular `OrdersModel` reference. (Old version in git.)
+class OrderItemsModel extends Equatable {
+  final String? id;
+  final String? productId;
+  final int quantity;
+  final double price; // price at time of purchase
   final ProductModel? product;
-  final int? quantity;
-  final double? price; // price at time of purchase
 
   const OrderItemsModel({
     this.id,
-    this.order,
+    this.productId,
+    this.quantity = 1,
+    this.price = 0,
     this.product,
-    this.quantity,
-    this.price,
   });
 
-  /// 🔹 From JSON
+  double get lineTotal => price * quantity;
+  String get name => product?.name ?? 'Item';
+
   factory OrderItemsModel.fromJson(Map<String, dynamic> json) {
     return OrderItemsModel(
-      id: json['id'] as int?,
-
-      order: json['order'] != null
-          ? OrdersModel.fromJson(
-              json['order'] as Map<String, dynamic>,
-            )
-          : null,
-
-      product: json['product'] != null
-          ? ProductModel.fromJson(
-              json['product'] as Map<String, dynamic>,
-            )
-          : null,
-
-      quantity: json['quantity'] != null
-          ? int.tryParse(json['quantity'].toString())
-          : null,
-
-      price: json['price'] != null
-          ? double.tryParse(json['price'].toString())
+      id: json['id']?.toString(),
+      productId: (json['product_id'] ?? json['product']?['id'])?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      price: (json['price'] as num?)?.toDouble() ?? 0,
+      product: json['product'] is Map<String, dynamic>
+          ? ProductModel.fromJson(json['product'] as Map<String, dynamic>)
           : null,
     );
   }
 
-  /// 🔹 To JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'order': order?.toJson(),
-      'product': product?.toJson(),
-      'quantity': quantity,
-      'price': price,
-    };
-  }
-
-  /// 🔹 CopyWith
-  OrderItemsModel copyWith({
-    int? id,
-    OrdersModel? order,
-    ProductModel? product,
-    int? quantity,
-    double? price,
-  }) {
-    return OrderItemsModel(
-      id: id ?? this.id,
-      order: order ?? this.order,
-      product: product ?? this.product,
-      quantity: quantity ?? this.quantity,
-      price: price ?? this.price,
-    );
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'product_id': productId,
+    'quantity': quantity,
+    'price': price,
+  };
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props => [id, productId, quantity, price];
 }

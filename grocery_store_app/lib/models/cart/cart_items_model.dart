@@ -1,64 +1,68 @@
-import 'package:grocery_store_app/models/cart/cart_model.dart';
-import 'package:grocery_store_app/models/products/product_model.dart';
+import 'package:equatable/equatable.dart';
 
-class CartItemsModel {
-  final int? id;
-  final CartModel? cart;
-  final ProductModel? product;
+import '../products/product_model.dart';
+
+/// Cart line item — `/cart` items and `POST /cart/items`.
+///
+/// REWRITTEN to API schema: `{ id, product_id, quantity, price }` with optional
+/// embedded `product` (the catalogue object) for rendering. (Old `int id` +
+/// `CartModel cart` reference removed; in git.)
+class CartItemsModel extends Equatable {
+  final String? id;
+  final String? productId;
   final int quantity;
   final double price;
+  final ProductModel? product;
 
   const CartItemsModel({
     this.id,
-    this.cart,
+    this.productId,
+    required this.quantity,
     required this.price,
     this.product,
-    required this.quantity,
   });
 
-  // Calculate total price
-  double get totalPrice => price * quantity;
+  double get lineTotal => price * quantity;
 
-  // Convert to JOSN
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'cart_id': cart?.id,
-      'product_id': product?.id,
-      'quantity': quantity,
-      'price': price,
-    };
-  }
+  /// Best-effort display name/image, falling back to the embedded product.
+  String get name => product?.name ?? 'Item';
+  String? get imageUrl => product?.imageUrl;
 
   factory CartItemsModel.fromJson(Map<String, dynamic> json) {
     return CartItemsModel(
-      id: json['id'] as int?,
-      quantity: json['quantity'] ?? 1,
-      price: (json['price'] as num).toDouble(),
-      // If cart is not empty, return cart items or else null
-      cart: json['cart'] != null ? CartModel.fromJson(json['cart']) : null,
-      product: json['product'] != null ? ProductModel.fromJson(json['product']) : null,
+      id: json['id']?.toString(),
+      productId: (json['product_id'] ?? json['product']?['id'])?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+      price: (json['price'] as num?)?.toDouble() ?? 0,
+      product: json['product'] is Map<String, dynamic>
+          ? ProductModel.fromJson(json['product'] as Map<String, dynamic>)
+          : null,
     );
   }
 
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'product_id': productId,
+    'quantity': quantity,
+    'price': price,
+  };
 
-  // Copywith
-  CartItemsModel copywith({
-   int? id,
- CartModel? cart,
-  ProductModel? product,
-  int? quantity,
-  double? price,
+  CartItemsModel copyWith({
+    String? id,
+    String? productId,
+    int? quantity,
+    double? price,
+    ProductModel? product,
   }) {
     return CartItemsModel(
       id: id ?? this.id,
-      cart: cart ?? this.cart,
-      product: product ?? this.product,
+      productId: productId ?? this.productId,
       quantity: quantity ?? this.quantity,
       price: price ?? this.price,
-    
-
+      product: product ?? this.product,
     );
   }
-  
+
+  @override
+  List<Object?> get props => [id, productId, quantity, price];
 }

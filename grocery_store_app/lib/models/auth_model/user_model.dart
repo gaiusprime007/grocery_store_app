@@ -1,55 +1,100 @@
-class UserModel {
-  final int? id;
+import 'package:equatable/equatable.dart';
+
+import '../../core/config/app_config.dart';
+
+/// User as returned by `/users/me` and `/auth/verify-otp`.
+///
+/// REWRITTEN to match the live API: **string UUID id + snake_case keys**
+/// (`phone_number`, `first_name`, `last_name`). The previous model used
+/// `int id` + camelCase and would not deserialize. (Old version preserved in
+/// git history.)
+///
+/// `role` is not yet returned by the backend — see [AppConfig.adminRoleClaim].
+/// We read it defensively so role-gating works the moment the backend adds it.
+enum UserRole { customer, admin }
+
+class UserModel extends Equatable {
+  final String? id;
+  final String? phoneNumber;
+  final String? email;
   final String? firstName;
   final String? lastName;
-  final String? phone;
-  final String? email;
+  final String? createdAt;
+  final UserRole role;
 
   const UserModel({
     this.id,
+    this.phoneNumber,
+    this.email,
     this.firstName,
     this.lastName,
-    this.email,
-    this.phone,
+    this.createdAt,
+    this.role = UserRole.customer,
   });
 
-  // Convert to JSon
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'firstName': firstName,
-      'lastName': lastName,
-      'email': email,
-      'phone': phone,
-    };
+  String get fullName {
+    final name = '${firstName ?? ''} ${lastName ?? ''}'.trim();
+    return name.isEmpty ? (phoneNumber ?? 'Guest') : name;
   }
 
-  // Create UserModel from JSON
+  bool get isAdmin => role == UserRole.admin;
+
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'] as int?,
-      firstName: json['firstName'] as String?,
-      lastName: json['lastName'] as String?,
+      id: json['id']?.toString(),
+      phoneNumber: json['phone_number']?.toString(),
       email: json['email'] as String?,
-      phone: json['phone']?.toString(),
+      firstName: json['first_name'] as String?,
+      lastName: json['last_name'] as String?,
+      createdAt: json['created_at'] as String?,
+      role: _parseRole(json),
     );
   }
 
-  // copy with for immutability
-  UserModel copywith({
-    int? id,
+  static UserRole _parseRole(Map<String, dynamic> json) {
+    // DEV override for demos.
+    final forced = AppConfig.devForceRole;
+    if (forced != null) {
+      return forced == AppConfig.adminRoleValue
+          ? UserRole.admin
+          : UserRole.customer;
+    }
+    final raw = json[AppConfig.adminRoleClaim]?.toString().toLowerCase();
+    if (raw == AppConfig.adminRoleValue.toLowerCase()) return UserRole.admin;
+    // Some backends expose a boolean flag instead.
+    if (json['is_admin'] == true) return UserRole.admin;
+    return UserRole.customer;
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'phone_number': phoneNumber,
+    'email': email,
+    'first_name': firstName,
+    'last_name': lastName,
+    'created_at': createdAt,
+  };
+
+  UserModel copyWith({
+    String? id,
+    String? phoneNumber,
+    String? email,
     String? firstName,
     String? lastName,
-    String? email,
-    String? phone,
+    String? createdAt,
+    UserRole? role,
   }) {
     return UserModel(
       id: id ?? this.id,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      email: email ?? this.email,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
-      email: email ?? this.email,
-      phone: phone ?? this.phone
-
+      createdAt: createdAt ?? this.createdAt,
+      role: role ?? this.role,
     );
   }
+
+  @override
+  List<Object?> get props => [id, phoneNumber, email, firstName, lastName, role];
 }

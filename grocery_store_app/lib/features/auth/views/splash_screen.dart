@@ -1,45 +1,46 @@
-// MOdes
-// Loading state (while fetching and checking currentUser)
-// Once loaded(It navigates to the approprate sccreen)
-// Basically checks if UserSigningIN/UserSignedINSuccessfully/UserSignINFailed
-
-// Requires a block, because there is a stream of data
-// Calls user/me, if user/me fails/ calls refreshtoken, then saves token
-
-
 import 'package:flutter/material.dart';
-import 'package:get/instance_manager.dart';
-import 'package:grocery_store_app/constants/app_colors.dart';
-import 'package:grocery_store_app/views/controllers/auth/splash_controller.dart';
-import 'package:grocery_store_app/views/widgets/header.dart';
-import 'package:grocery_store_app/views/widgets/logo.dart';
 
+import '../../../constants/app_colors.dart';
+import '../../../views/widgets/header.dart';
+import '../../../views/widgets/logo.dart';
+
+/// Pure visual shown while [AuthBloc] is in `AuthUnknown` (resolving the stored
+/// token). The `AuthGate` swaps it for the right home once the session resolves.
+/// (Old version used a GetX `SplashController`; removed.)
 class SplashScreen extends StatelessWidget {
-  SplashScreen({super.key});
-
-  final controller = Get.find<SplashController>();
+  const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primary,
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-
-            children: [
-              Logo(imageUrl: 'assets/images/logo_main.png', radius: 50),
-              SizedBox(width: 15),
-              HeaderWidget(
-                label: 'Grocery Store',
-                fontSize: 28,
-                fontColor: Colors.white,
-                fontWeight: FontWeight.w600,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Logo(imageUrl: 'assets/images/logo_main.png', radius: 56),
+            const SizedBox(height: 20),
+            const HeaderWidget(
+              label: 'GroceryStore',
+              fontSize: 30,
+              fontColor: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Fresh from the farm',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+            ),
+            const SizedBox(height: 40),
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -1,121 +1,76 @@
-/// Constants for API-related operations
+/// Constants for API-related operations — Farm House grocery backend.
+///
+/// Verified against the live OpenAPI spec at
+/// https://gauis-ecom-backend.onrender.com/api/docs
+///
+/// Field naming on this API is **snake_case** and ids are **string UUIDs**.
 class ApiConstants {
-  /// Base URL for API requests
-  ///
-  /// This should match the hostname in the server's SSL certificate
-// Live server
-  static const String baseUrl = 'http://13.50.252.177:3000';
-  // static const String mediaUrl = 'https://media.gwaipro.com';
-  // Device
-  // static const String baseUrl = 'https://39cc-154-161-104-104.ngrok-free.app';
-  // Emulator
-  // static const String baseUrl = 'http://127.0.0.1:3000';
+  ApiConstants._();
 
-  // static const String testBaseUrl = 'http://172.20.10.3:3000';
+  // ─── Base URL ──────────────────────────────────────────────────────────────
+  /// Temporarily hosted on Render. (Cold-starts may take ~30–60s on free tier.)
+  static const String baseUrl = 'https://gauis-ecom-backend.onrender.com';
 
-  // users
-  static const String getAllUsers = '/users';
-  static const String getCurrentUser = '/users/me';
-  static const String getUserById = '/users';
-  static const String updateUser = '/users/{id}';
-  static const String deleteUsersId = '/users/{id}';
+  // Local development alternatives:
+  // static const String baseUrl = 'http://10.0.2.2:3000';   // Android emulator
+  // static const String baseUrl = 'http://127.0.0.1:3000';  // iOS simulator / desktop
 
-  /// Auth API endpoints
+  // ─── Auth (phone_number + OTP → single JWT token) ───────────────────────────
+  static const String requestOtp = '/auth/request-otp'; // { phone_number }
+  static const String verifyOtp = '/auth/verify-otp'; //   { phone_number, otp }
 
-  // Request OTP for both sign-up and login (server will determine based on email existence)
-  // static const String signupRequestOtp = '/auth/signup-request-otp';
-  // static const String loginRequestOtp = '/auth/login-request-otp';
+  // ─── Users ───────────────────────────────────────────────────────────────
+  static const String currentUser = '/users/me';
 
-  // ****************** OTP Endpoints *****************
-  // static const String requestOtp = '/auth/request-otp';
-  static const String requestOtp = '/auth/request-otp';
-  static const String verifyOtp = '/auth/verify-otp';
-  static const String resendOtp = '/auth/resend-otp';
-  static const String requestSms = '/auth/request-sms-otp';
+  // ─── Catalogue ─────────────────────────────────────────────────────────────
+  static const String products = '/products'; // ?category_id&page&limit
+  static String productById(String id) => '/products/$id';
+  static const String categories = '/categories';
 
-  // OAuth endpoints
-  static const String firebaseAuth = '/auth/firebase';
-  static const String googleAuth = '/auth/google';
-  static const String appleAuth = '/auth/apple';
+  // ─── Cart ────────────────────────────────────────────────────────────────
+  static const String cart = '/cart';
+  static const String cartItems = '/cart/items'; // POST { product_id, quantity }
+  static String cartItem(String itemId) => '/cart/items/$itemId';
 
-  // Token refresh endpoint (if needed)
-  static const String refreshToken = '/auth/refresh-tokens';
+  // ─── Checkout & Orders ─────────────────────────────────────────────────────
+  static const String checkout = '/checkout'; // { address_id, payment_method, notes }
+  static const String orders = '/orders';
+  static String orderById(String id) => '/orders/$id';
 
-  static const String notifications = '/users/fcm-token';
+  // ─── Addresses ─────────────────────────────────────────────────────────────
+  static const String addresses = '/addresses';
+  static String addressById(String id) => '/addresses/$id';
+  static String addressDefault(String id) => '/addresses/$id/default';
 
-  // User endpoints by role
-  static const String musicianUsers = '/musicians';
-  static const String clientUsers = '/clients';
-  static const String studioUsers = '/studios';
+  // ─── Admin ───────────────────────────────────────────────────────────────
+  static const String adminProducts = '/products/admin/all';
+  static String adminProductById(String id) => '/products/admin/$id';
 
-  //Feed endpoints
-  // Create
-  static const String createPost = '/posts';
+  static String adminCategoryById(String id) => '/categories/$id';
 
-// Get posts
-  static const String getGeneralPost = '/posts';
-  static const String getFollowingPosts = '/posts/following-feed';
-  static const String getSinglePost = '/posts/{id}';
-  static const String getFollowers = '/posts/follows/followers';
-  static const String getFollowing = '/posts/follows/following';
+  static const String adminInventory = '/inventory/admin';
+  static String adminInventoryByProduct(String productId) =>
+      '/inventory/admin/$productId';
 
-// Follow/Unfollow
-  static String followUser(String userId) => '/posts/follows/$userId';
-  static String unfollowUser(String userId) => '/posts/follows/$userId';
+  static const String adminOrders = '/orders/admin/all';
+  static String adminOrderById(String id) => '/orders/admin/$id';
 
-// toggle like/unlike (server will determine action based on current state)
-  static const String likePost = '/posts/{id}/likes/toggle';
-  static const String unlikePost = '/posts/{id}/likes/toggle';
+  // ─── Health ──────────────────────────────────────────────────────────────
+  static const String health = '/health';
 
-// Commenting & replying to comments
-  static const String commentOnPost = '/posts/{id}/comments';
+  // ─── Frontend-ahead-of-backend (endpoints the backend will add) ────────────
+  // These are wired in the app now; repositories fall back to local storage so
+  // the UI is fully functional for the demo until the backend ships them.
 
-// Donwload and reporting
-  static const String downloadPost = '/posts/{id}/download';
-  static const String reportPost = '/posts/{id}/report';
+  /// Optional dedicated registration endpoint. If absent, the unified
+  /// request-otp / verify-otp flow already creates the account.
+  static const String register = '/auth/register'; // TODO(backend)
 
-//  Update and delete
-  static const String updatePost = '/posts/{id}';
-  static const String deletePost = '/posts/{id}';
+  /// Update the signed-in user's profile (first/last name, email).
+  static const String updateProfile = '/users/me'; // PATCH — TODO(backend)
 
-// Payment
-  static const String payments = '/payments';
-  static const String getPaymentId = '/payments/{id}';
-  static const String updatePaymentId = '/payments/{id}';
-  static const String paymentInitialize = '/payments/initialize';
-  static const String paymentCallback = '/payments/callback';
-  static const String paymentWebhook = '/payments/webhook';
-
-  // bookings
-  static const String bookings = '/bookings';
-  static const String getBookings = '/bookings/';
-  static const String getBookingsId = '/bookings/{id}';
-  static const String updateBookingsId = '/bookings/{id}';
-  static const String deleteBookingsId = '/bookings/{id}';
-
-  // Chatr
-  static const String getAllChats = '/chat/conversations';
-  static const String bookingConversation = '/chat/conversations/booking';
-  static const String connectionConversation = '/chat/conversations/musician';
-  
-  static const String getMessagedById = '/chat/conversations/{id}';
-  static const String messages =
-      '/chat/conversations/{conversationId}/messages';
-  static const String markAsRead = '/chat/conversations/{conversationId}/read';
-  static const String unreadChatCount = '/chat/unread';
-
-  // Helper method to get user endpoint by role
-  static String getUserEndpoint(String role) {
-    switch (role.toLowerCase()) {
-      case 'musicians':
-        return musicianUsers;
-      case 'clients':
-        return clientUsers;
-      case 'studios':
-      case 'venues':
-        return studioUsers;
-      default:
-        throw Exception('Invalid user role: $role');
-    }
-  }
+  /// Farmer/admin payout (settlement) accounts — where sale proceeds are paid.
+  /// Customer cards are NEVER stored (Paystack handles that for compliance).
+  static const String payoutMethods = '/payouts'; // TODO(backend)
+  static String payoutMethodById(String id) => '/payouts/$id';
 }

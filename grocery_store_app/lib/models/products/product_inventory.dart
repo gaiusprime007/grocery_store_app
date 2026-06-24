@@ -1,72 +1,41 @@
-import 'dart:convert';
-import 'package:grocery_store_app/models/products/product_model.dart';
+import 'package:equatable/equatable.dart';
 
-class ProductInventoryModel {
-  final int? id;
-  final ProductModel? product;
-  final int? quantity;
-  final int? lowStockAlert;
+import 'product_model.dart';
+
+/// Inventory record — `/inventory/admin`, `/inventory/admin/{productId}`.
+///
+/// REWRITTEN to string ids + snake_case. The API tracks stock per product;
+/// adjustments are applied via PATCH `{ adjustment, reason }`. (Old version
+/// in git.)
+class ProductInventoryModel extends Equatable {
+  final String? id;
+  final String? productId;
+  final int quantity;
   final String? updatedAt;
+  final ProductModel? product;
 
   const ProductInventoryModel({
     this.id,
-    this.product,
-    this.quantity,
-    this.lowStockAlert,
+    this.productId,
+    this.quantity = 0,
     this.updatedAt,
+    this.product,
   });
 
-  /// 🔹 From JSON
   factory ProductInventoryModel.fromJson(Map<String, dynamic> json) {
     return ProductInventoryModel(
-      id: json['id'] as int?,
-
-      /// Nested Product
-      product: json['product'] != null
-          ? ProductModel.fromJson(
-              json['product'] as Map<String, dynamic>,
-            )
+      id: json['id']?.toString(),
+      productId: (json['product_id'] ?? json['product']?['id'])?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      updatedAt: json['updated_at'] as String?,
+      product: json['product'] is Map<String, dynamic>
+          ? ProductModel.fromJson(json['product'] as Map<String, dynamic>)
           : null,
-
-      quantity: json['quantity'] as int?,
-
-      /// Sometimes APIs send string → convert safely
-      lowStockAlert: json['lowStockAlert'] != null
-          ? int.tryParse(json['lowStockAlert'].toString())
-          : null,
-
-      updatedAt: json['updatedAt'] as String?,
     );
   }
 
-  /// 🔹 To JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'product': product?.toJson(),
-      'quantity': quantity,
-      'lowStockAlert': lowStockAlert,
-      'updatedAt': updatedAt,
-    };
-  }
-
-  /// 🔹 CopyWith
-  ProductInventoryModel copyWith({
-    int? id,
-    ProductModel? product,
-    int? quantity,
-    int? lowStockAlert,
-    String? updatedAt,
-  }) {
-    return ProductInventoryModel(
-      id: id ?? this.id,
-      product: product ?? this.product,
-      quantity: quantity ?? this.quantity,
-      lowStockAlert: lowStockAlert ?? this.lowStockAlert,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
+  String get name => product?.name ?? productId ?? '—';
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props => [id, productId, quantity, updatedAt];
 }

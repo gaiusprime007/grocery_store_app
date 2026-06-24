@@ -1,82 +1,83 @@
-import 'dart:convert';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
+import 'package:equatable/equatable.dart';
 
-class AddressModel {
-  final int? id;
-  final UserModel? user;
-  final String? label;     // e.g. Home, Work
+/// Address — `/addresses`. REWRITTEN to API schema:
+///   id, user_id, street, city, state, postal_code, country, is_default.
+/// (Old model used `int id`, `label`, `region` which the API doesn't have;
+/// preserved in git.)
+class AddressModel extends Equatable {
+  final String? id;
+  final String? userId;
   final String? street;
   final String? city;
-  final String? region;
-  final bool? isDefault;
+  final String? state;
+  final String? postalCode;
+  final String? country;
+  final bool isDefault;
 
   const AddressModel({
     this.id,
-    this.user,
-    this.label,
+    this.userId,
     this.street,
     this.city,
-    this.region,
-    this.isDefault,
+    this.state,
+    this.postalCode,
+    this.country,
+    this.isDefault = false,
   });
 
-  /// 🔹 From JSON
+  String get oneLine => [
+    street,
+    city,
+    state,
+    country,
+  ].where((e) => e != null && e.isNotEmpty).join(', ');
+
   factory AddressModel.fromJson(Map<String, dynamic> json) {
     return AddressModel(
-      id: json['id'] as int?,
-
-      user: json['user'] != null
-          ? UserModel.fromJson(
-              json['user'] as Map<String, dynamic>,
-            )
-          : null,
-
-      label: json['label'] as String?,
+      id: json['id']?.toString(),
+      userId: json['user_id']?.toString(),
       street: json['street'] as String?,
       city: json['city'] as String?,
-      region: json['region'] as String?,
-
-      /// Safe bool parsing
-      isDefault: json['isDefault'] is bool
-          ? json['isDefault']
-          : json['isDefault'] == 1,
+      state: json['state'] as String?,
+      postalCode: json['postal_code'] as String?,
+      country: json['country'] as String?,
+      isDefault: json['is_default'] == true,
     );
   }
 
-  /// 🔹 To JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'user': user?.toJson(),
-      'label': label,
-      'street': street,
-      'city': city,
-      'region': region,
-      'isDefault': isDefault,
-    };
-  }
+  /// Body for `POST /addresses`.
+  Map<String, dynamic> toJson() => {
+    'street': street,
+    'city': city,
+    'state': state,
+    if (postalCode != null) 'postal_code': postalCode,
+    'country': country,
+    'is_default': isDefault,
+  };
 
-  /// 🔹 CopyWith
   AddressModel copyWith({
-    int? id,
-    UserModel? user,
-    String? label,
+    String? id,
+    String? userId,
     String? street,
     String? city,
-    String? region,
+    String? state,
+    String? postalCode,
+    String? country,
     bool? isDefault,
   }) {
     return AddressModel(
       id: id ?? this.id,
-      user: user ?? this.user,
-      label: label ?? this.label,
+      userId: userId ?? this.userId,
       street: street ?? this.street,
       city: city ?? this.city,
-      region: region ?? this.region,
+      state: state ?? this.state,
+      postalCode: postalCode ?? this.postalCode,
+      country: country ?? this.country,
       isDefault: isDefault ?? this.isDefault,
     );
   }
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props =>
+      [id, userId, street, city, state, postalCode, country, isDefault];
 }

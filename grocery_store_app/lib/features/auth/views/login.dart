@@ -1,137 +1,148 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:grocery_store_app/constants/app_colors.dart';
-import 'package:grocery_store_app/routes/route_names.dart';
-import 'package:grocery_store_app/views/controllers/auth/auth_controller.dart';
-import 'package:grocery_store_app/views/widgets/button.dart';
-import 'package:grocery_store_app/views/widgets/header.dart';
-import 'package:grocery_store_app/views/widgets/logo.dart';
-import 'package:grocery_store_app/views/widgets/progress_indicator.dart';
-import 'package:grocery_store_app/views/widgets/text_links.dart';
-import 'package:grocery_store_app/views/widgets/textfield.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../constants/app_colors.dart';
+import '../../../core/di/locator.dart';
+import '../../../core/responsive/responsive.dart';
+import '../../../core/utils/phone.dart';
+import '../../../core/widgets/phone_field.dart';
+import '../../../views/widgets/button.dart';
+import '../../../views/widgets/header.dart';
+import '../../../views/widgets/logo.dart';
+import '../../../views/widgets/text_links.dart';
+import '../cubit/login_cubit.dart';
+import 'register.dart';
+import 'verify_otp.dart';
+
+/// Phone-number entry → requests an OTP. (Migrated off GetX `AuthController`
+/// to `LoginCubit`; navigation via `Navigator.push`.)
 class LoginScreen extends StatelessWidget {
-  LoginScreen({super.key});
-
-  final AuthController controller = Get.find<AuthController>();
+  const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final phoneNUmber = TextEditingController();
+    return BlocProvider(
+      create: (_) => LoginCubit(repo: sl()),
+      child: const _LoginView(),
+    );
+  }
+}
+
+class _LoginView extends StatefulWidget {
+  const _LoginView();
+
+  @override
+  State<_LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<_LoginView> {
+  final _formKey = GlobalKey<FormState>();
+  final _phone = TextEditingController();
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    context.read<LoginCubit>().requestOtp(Phone.toE164(_phone.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(height: 50),
-              // Logo
-              Logo(imageUrl: 'assets/images/logo_main.png', radius: 70),
-              SizedBox(height: 10),
-              // Text('The Grocery Store'),
-              HeaderWidget(label: 'The Grocery Store', fontSize: 18),
-              SizedBox(height: 5),
-              Text('Fresh farm products delivered at your door'),
-              SizedBox(height: 50),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: SingleChildScrollView(
+        child: BlocConsumer<LoginCubit, LoginState>(
+          listenWhen: (p, c) => c is LoginOtpSent || c is LoginFailure,
+          listener: (context, state) {
+            if (state is LoginOtpSent) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => VerifyOtpScreen(
+                    phoneNumber: state.phoneNumber,
+                    devOtp: state.devOtp,
+                  ),
+                ),
+              );
+            } else if (state is LoginFailure) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+          builder: (context, state) {
+            final loading = state is LoginSubmitting;
+            return Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Responsive.pagePadding(context),
+                  vertical: 24,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Text('Phone number'),
-                      // SizedBox(height: 10),
+                      const SizedBox(height: 20),
+                      const Logo(
+                        imageUrl: 'assets/images/logo_main.png',
+                        radius: 64,
+                      ),
+                      const SizedBox(height: 16),
+                      const HeaderWidget(
+                        label: 'GroceryStore',
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Fresh farm products delivered to your door',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textSecondary),
+                      ),
+                      const SizedBox(height: 40),
                       Form(
-                        key: controller.loginFormKey,
-                        child: Column(
-                          children: [
-                            CustomTextField(
-                              label: 'Phone number',
-                              validator: controller.phoneValidator,
-                              controller: controller.loginPhoneController,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                                LengthLimitingTextInputFormatter(10),
-                              ],
-                              keyboardType: TextInputType.phone,
-                            ),
-
-                            // TextFormField(
-                            //   controller: phoneNUmber,
-                            //   validator: (value) {
-                            //     if (value == null || value.isEmpty) {
-                            //       return 'This shsould not be empty';
-                            //     }
-                            //     return null;
-                            //   },
-                            //   decoration: InputDecoration(
-                            //     label: Icon(Icons.person),
-                            //     hintText: 'Type here',
-                            //     hintStyle: TextStyle(color: Colors.red),
-                            //   ),
-                            // ),
-                          ],
+                        key: _formKey,
+                        child: PhoneField(controller: _phone),
+                      ),
+                      const SizedBox(height: 28),
+                      CustomButton(
+                        onPressed: loading ? null : _submit,
+                        isLoading: loading,
+                        child: const Text(
+                          'Send code',
+                          style: TextStyle(color: Colors.white, fontSize: 16),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const Text(
+                        "We'll text you a one-time code to sign in.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.textDisabled,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      HyperlinkWidget(
+                        caption: 'New here?',
+                        label: 'Create an account',
+                        onTapped: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const RegisterScreen(),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-
-              // SizedBox(height: 20),
-
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.end,
-              //   children: [
-              //     HyperlinkWidget(label: 'Forgot Password', onTapped: () {}),
-              //   ],
-              // ),
-              SizedBox(height: 20),
-
-              Obx(
-                () => CustomButton(
-                  onPressed: () async {
-                    final isValid = await controller.validateForm(
-                      controller.loginFormKey,
-                    );
-                    // Check if form is valid
-                    if (!isValid) return;
-                    // if (!controller.loginFormKey.currentState!.validate()) {
-                    //   return null;
-                    // }
-
-                    // show loader for 3 seconds
-                    await controller.simulateDelay();
-
-                    // Navigate to OTP screen
-                    Get.toNamed(
-                      RouteNames.verifyOtp,
-                      arguments: {
-                        'phone': controller.loginPhoneController.text.trim(),
-                      },
-                    );
-                  },
-                  child: controller.isLoading.value
-                      ? CustomProgressIndicator()
-                      : Text(
-                          'Authenticate',
-                          style: TextStyle(color: AppColors.background),
-                        ),
-                ),
-              ),
-              SizedBox(height: 25),
-              HyperlinkWidget(
-                caption: 'New here?',
-                label: 'Create an account',
-                onTapped: () => Get.toNamed(RouteNames.register),
-                icon: Icons.person,
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

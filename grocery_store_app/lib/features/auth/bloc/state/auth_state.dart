@@ -1,40 +1,37 @@
-// MOdes
-// Loading state (while fetching and checking currentUser)
-// Once loaded(It navigates to the approprate sccreen)
-// Basically checks if UserSigningIN/UserSignedINSuccessfully/UserSignINFailed
-
-// Requires a block, because there is a stream of data
-// Calls user/me, if user/me fails/ calls refreshtoken, then saves token
-
-// SPlash(BloC),
-// -AUthSingingsState
-// -AuthSigned-In State
-//  AithFailedTOSignIN state
-//
-
-//Login(Cubit), Register(Cubit), VerifyOTP(Cubit), Feed(BloC)
-
-// GLobal State
+// Session modes (only one is true at a time):
+//   AuthUnknown      → app just opened, still resolving the stored token
+//   Authenticated    → a user/admin is signed in (drives role-based routing)
+//   Unauthenticated  → no valid session (optionally carries a reason message)
 
 import 'package:equatable/equatable.dart';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
+
+import '../../../../models/auth_model/user_model.dart';
 
 sealed class AuthState extends Equatable {
+  const AuthState();
   @override
   List<Object?> get props => [];
 }
 
-// THe app is just opened and yet to check if a user exists in memory/from api
-class AuthUnknown extends AuthState {}
+class AuthUnknown extends AuthState {
+  const AuthUnknown();
+}
 
-// App checkk and user exists so it's gonna login
 class Authenticated extends AuthState {
   final UserModel user;
-  Authenticated(this.user);
+  const Authenticated(this.user);
+
+  bool get isAdmin => user.isAdmin;
 
   @override
   List<Object?> get props => [user];
 }
 
-// App checls and user does not exist
-class Unauthenticated extends AuthState {}
+class Unauthenticated extends AuthState {
+  /// Optional reason (e.g. "session expired") for a one-time UI message.
+  final String? message;
+  const Unauthenticated([this.message]);
+
+  @override
+  List<Object?> get props => [message];
+}

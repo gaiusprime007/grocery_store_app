@@ -1,65 +1,86 @@
-// Idle mode for showing all the feed
-// User will scroll therefore requires loading
-// Feed can be empty
-
-//  Ilde --> Loading --> Resullt(Feed/No feed/ error)(3 STates)
-// Scrolling required so it's a bloc
-
 import 'package:equatable/equatable.dart';
-import 'package:grocery_store_app/models/cart/cart_items_model.dart';
-import 'package:grocery_store_app/models/cart/cart_model.dart';
-import 'package:grocery_store_app/models/products/product_model.dart';
 
+import '../../../../models/products/category_model.dart';
+import '../../../../models/products/product_model.dart';
+
+/// Store screen modes. (Rewritten to API-accurate models; the old version
+/// referenced invented fields and a `CartItemsModel` that didn't belong here.)
 sealed class StoreState extends Equatable {
+  const StoreState();
   @override
   List<Object?> get props => [];
 }
 
-// Idle state
-class IdleStoreState extends StoreState {}
+class StoreLoading extends StoreState {
+  const StoreLoading();
+}
 
-// Processing Store state
-class LoadingStoreState extends StoreState {}
+/// Loaded — shows the (filtered) catalogue. Loading-more and empty are flags
+/// *inside* this state so the user keeps seeing the list during pagination.
+class StoreLoaded extends StoreState {
+  final List<ProductModel> products;
+  final List<CategoryModel> categories;
+  final String? selectedCategoryId;
+  final String query;
+  final bool isLoadingMore;
+  final bool hasReachedEnd;
 
-// StoreITems State
-class StoreProductsLoaded extends StoreState {
-  final List<ProductModel>? products;
-  final String? likeStatus;
-  final CartItemsModel? addToCart;
+  const StoreLoaded({
+    required this.products,
+    required this.categories,
+    this.selectedCategoryId,
+    this.query = '',
+    this.isLoadingMore = false,
+    this.hasReachedEnd = false,
+  });
 
-  StoreProductsLoaded({this.products, this.likeStatus, this.addToCart});
+  /// Catalogue filtered by the current search query (category filtering is done
+  /// server-side via `category_id`).
+  List<ProductModel> get visibleProducts {
+    if (query.trim().isEmpty) return products;
+    final q = query.toLowerCase();
+    return products
+        .where((p) => (p.name ?? '').toLowerCase().contains(q))
+        .toList();
+  }
 
-  StoreProductsLoaded copywith({
-    String? likeStatus,
-    final CartItemsModel? addToCart,
+  bool get isEmpty => visibleProducts.isEmpty;
+
+  StoreLoaded copyWith({
+    List<ProductModel>? products,
+    List<CategoryModel>? categories,
+    String? selectedCategoryId,
+    bool resetCategory = false,
+    String? query,
+    bool? isLoadingMore,
+    bool? hasReachedEnd,
   }) {
-    return StoreProductsLoaded(
-      products: products,
-      likeStatus: likeStatus ?? this.likeStatus,
-      addToCart: addToCart ?? this.addToCart ,
+    return StoreLoaded(
+      products: products ?? this.products,
+      categories: categories ?? this.categories,
+      selectedCategoryId: resetCategory
+          ? null
+          : (selectedCategoryId ?? this.selectedCategoryId),
+      query: query ?? this.query,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasReachedEnd: hasReachedEnd ?? this.hasReachedEnd,
     );
   }
 
   @override
-  List<Object?> get props => [products];
+  List<Object?> get props => [
+    products,
+    categories,
+    selectedCategoryId,
+    query,
+    isLoadingMore,
+    hasReachedEnd,
+  ];
 }
 
-// Nothnig to fetch
-class NoStoreItemsState extends StoreState {
+class StoreError extends StoreState {
   final String message;
-
-  NoStoreItemsState(this.message);
-
-  @override
-  List<Object?> get props => [message];
-}
-
-// Failed due to error
-class FailedStoreState extends StoreState {
-  final String message;
-
-  FailedStoreState(this.message);
-
+  const StoreError(this.message);
   @override
   List<Object?> get props => [message];
 }

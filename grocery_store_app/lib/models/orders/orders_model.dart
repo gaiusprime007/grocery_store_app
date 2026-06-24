@@ -1,110 +1,87 @@
-import 'dart:convert';
+import 'package:equatable/equatable.dart';
 
-import 'package:grocery_store_app/models/cart/cart_model.dart';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
-import 'package:grocery_store_app/models/orders/address_model.dart';
+import 'address_model.dart';
+import 'order_items_model.dart';
 
-class OrdersModel {
-  final int? id;
-  final UserModel? user;
-  final CartModel? cart;
-  final AddressModel? address;
+/// Order status — matches the API enum exactly.
+enum OrderStatus { pending, processing, shipped, delivered, cancelled }
 
-  final String? status; // pending, paid, shipped, delivered
+extension OrderStatusX on OrderStatus {
+  String get api => name; // 'pending', 'processing', ...
+  String get label => switch (this) {
+    OrderStatus.pending => 'Pending',
+    OrderStatus.processing => 'Processing',
+    OrderStatus.shipped => 'Shipped',
+    OrderStatus.delivered => 'Delivered',
+    OrderStatus.cancelled => 'Cancelled',
+  };
 
-  final double? subtotal;
-  final double? deliveryFee;
+  static OrderStatus parse(String? raw) {
+    return OrderStatus.values.firstWhere(
+      (s) => s.name == (raw ?? '').toLowerCase(),
+      orElse: () => OrderStatus.pending,
+    );
+  }
+}
+
+/// Order — `/orders`, `/orders/{id}`, admin variants.
+///
+/// REWRITTEN to API schema: id, user_id, total_amount, status(enum),
+/// created_at. `items`/`address` parsed defensively when the backend embeds
+/// them. (Old version coupled to Cart/User; in git.)
+class OrdersModel extends Equatable {
+  final String? id;
+  final String? userId;
   final double? totalAmount;
-
+  final OrderStatus status;
   final String? createdAt;
+  final List<OrderItemsModel> items;
+  final AddressModel? address;
+  final String? notes;
 
   const OrdersModel({
     this.id,
-    this.user,
-    this.cart,
-    this.address,
-    this.status,
-    this.subtotal,
-    this.deliveryFee,
+    this.userId,
     this.totalAmount,
+    this.status = OrderStatus.pending,
     this.createdAt,
+    this.items = const [],
+    this.address,
+    this.notes,
   });
 
-  /// 🔹 From JSON
+  int get itemCount => items.fold(0, (s, i) => s + i.quantity);
+
   factory OrdersModel.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'] ?? json['order_items'];
     return OrdersModel(
-      id: json['id'] as int?,
-
-      user: json['user'] != null
-          ? UserModel.fromJson(json['user'])
+      id: json['id']?.toString(),
+      userId: json['user_id']?.toString(),
+      totalAmount: (json['total_amount'] as num?)?.toDouble(),
+      status: OrderStatusX.parse(json['status'] as String?),
+      createdAt: json['created_at'] as String?,
+      notes: json['notes'] as String?,
+      items: rawItems is List
+          ? rawItems
+                .whereType<Map<String, dynamic>>()
+                .map(OrderItemsModel.fromJson)
+                .toList()
+          : const [],
+      address: json['address'] is Map<String, dynamic>
+          ? AddressModel.fromJson(json['address'] as Map<String, dynamic>)
           : null,
-
-      cart: json['cart'] != null
-          ? CartModel.fromJson(json['cart'])
-          : null,
-
-      address: json['address'] != null
-          ? AddressModel.fromJson(json['address'])
-          : null,
-
-      status: json['status'] as String?,
-
-      subtotal: json['subtotal'] != null
-          ? double.tryParse(json['subtotal'].toString())
-          : null,
-
-      deliveryFee: json['deliveryFee'] != null
-          ? double.tryParse(json['deliveryFee'].toString())
-          : null,
-
-      totalAmount: json['totalAmount'] != null
-          ? double.tryParse(json['totalAmount'].toString())
-          : null,
-
-      createdAt: json['createdAt'] as String?,
     );
   }
 
-  /// 🔹 To JSON
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'user': user?.toJson(),
-      'cart': cart?.toJson(),
-      'address': address?.toJson(),
-      'status': status,
-      'subtotal': subtotal,
-      'deliveryFee': deliveryFee,
-      'totalAmount': totalAmount,
-      'createdAt': createdAt,
-    };
-  }
-
-  /// 🔹 CopyWith
-  OrdersModel copyWith({
-    int? id,
-    UserModel? user,
-    CartModel? cart,
-    AddressModel? address,
-    String? status,
-    double? subtotal,
-    double? deliveryFee,
-    double? totalAmount,
-    String? createdAt,
-  }) {
-    return OrdersModel(
-      id: id ?? this.id,
-      user: user ?? this.user,
-      cart: cart ?? this.cart,
-      address: address ?? this.address,
-      status: status ?? this.status,
-      subtotal: subtotal ?? this.subtotal,
-      deliveryFee: deliveryFee ?? this.deliveryFee,
-      totalAmount: totalAmount ?? this.totalAmount,
-      createdAt: createdAt ?? this.createdAt,
-    );
-  }
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'user_id': userId,
+    'total_amount': totalAmount,
+    'status': status.api,
+    'created_at': createdAt,
+    'items': items.map((e) => e.toJson()).toList(),
+  };
 
   @override
-  String toString() => jsonEncode(toJson());
+  List<Object?> get props => [id, userId, totalAmount, status, createdAt];
 }

@@ -1,41 +1,38 @@
-// Events that can occur
-// App is started --> UserLoggedI, --> UserLoggedOut --> SessionExpired
+// Session-level events. (Naming follows "something that happened".)
+// App started ──► UserLoggedIn / UserLoggedOut / SessionExpired
 
 import 'package:equatable/equatable.dart';
-import 'package:grocery_store_app/models/auth_model/user_model.dart';
+
+import '../../../../models/auth_model/user_model.dart';
 
 sealed class AuthEvents extends Equatable {
+  const AuthEvents();
   @override
   List<Object?> get props => [];
 }
 
-// app is starting
-class AppStarted extends AuthEvents {}
-
-// User logges in
-class UserLoggedIn extends AuthEvents {
-  final UserModel user;
-  final String? message;
-
-  UserLoggedIn(this.user, this.message);
-
-
-
-   @override
-  List<Object?> get props => [user, message];
-
-
+/// App boot — check stored token and resolve the session.
+class AppStarted extends AuthEvents {
+  const AppStarted();
 }
 
-// User loggedOut
-class UserLoggedOut extends AuthEvents {}
+/// A user just authenticated (after OTP verification).
+class UserLoggedIn extends AuthEvents {
+  final UserModel user;
+  const UserLoggedIn(this.user);
+  @override
+  List<Object?> get props => [user];
+}
 
-// Session expired
+/// The user tapped log out.
+class UserLoggedOut extends AuthEvents {
+  const UserLoggedOut();
+}
+
+/// Token rejected and unrecoverable (raised by the network layer via SessionBus).
 class SessionExpired extends AuthEvents {
   final String message;
-
-  SessionExpired(this.message);
-
-   @override
+  const SessionExpired(this.message);
+  @override
   List<Object?> get props => [message];
 }
