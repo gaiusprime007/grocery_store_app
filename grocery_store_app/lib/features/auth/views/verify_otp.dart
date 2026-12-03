@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/theme_x.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 
@@ -19,11 +20,17 @@ class VerifyOtpScreen extends StatelessWidget {
   const VerifyOtpScreen({
     super.key,
     required this.phoneNumber,
+    this.emailLogin,
     this.devOtp,
     this.draft,
   });
 
   final String phoneNumber;
+
+  /// Set when the code was requested by email — carried through so verify and
+  /// resend use the same identifier the code was issued against.
+  final String? emailLogin;
+
   final String? devOtp;
 
   /// Set when arriving from the registration screen.
@@ -32,9 +39,13 @@ class VerifyOtpScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          OtpCubit(repo: sl(), phoneNumber: phoneNumber, draft: draft),
-      child: _OtpView(phoneNumber: phoneNumber, devOtp: devOtp),
+      create: (_) => OtpCubit(
+        repo: sl(),
+        phoneNumber: phoneNumber,
+        emailLogin: emailLogin,
+        draft: draft,
+      ),
+      child: _OtpView(phoneNumber: emailLogin ?? phoneNumber, devOtp: devOtp),
     );
   }
 }
@@ -108,7 +119,7 @@ class _OtpViewState extends State<_OtpView> {
                       Text(
                         'Enter the code we sent to ${widget.phoneNumber}',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(color: context.textSecondary),
                       ),
                       const SizedBox(height: 36),
                       PinCodeTextField(
@@ -132,10 +143,10 @@ class _OtpViewState extends State<_OtpView> {
                           fieldWidth: 46,
                           activeColor: AppColors.primary,
                           selectedColor: AppColors.primary,
-                          inactiveColor: AppColors.border,
-                          activeFillColor: Colors.white,
-                          selectedFillColor: Colors.white,
-                          inactiveFillColor: Colors.white,
+                          inactiveColor: context.border,
+                          activeFillColor: context.surface,
+                          selectedFillColor: context.surface,
+                          inactiveFillColor: context.surface,
                         ),
                       ),
                       const SizedBox(height: 24),

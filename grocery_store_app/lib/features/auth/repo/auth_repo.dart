@@ -28,7 +28,6 @@
 //         return user;
 //       }
 
-   
 //     } on ApiException {}
 //     return null;
 //     // Response
@@ -51,8 +50,6 @@
 //     throw Exception('Failed to send OTP');
 //   }
 
-
-
 //   Future<Map<String, dynamic>> verifyOTP(String phone ,String otp) async {
 //     final resp = await api.post(
 //       path: ApiConstants.verifyOtp,
@@ -69,5 +66,4 @@
 //     throw Exception('Failed to send OTP');
 //   }
 
-  
 // }

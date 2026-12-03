@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-sealed class VerifyOtpState extends Equatable{
-
-    @override
+sealed class VerifyOtpState extends Equatable {
+  @override
   List<Object?> get props => [];
 }
 
@@ -17,6 +16,6 @@ class VefiryOtpFailedState extends VerifyOtpState {
   final String message;
   VefiryOtpFailedState(this.message);
 
-    @override
+  @override
   List<Object?> get props => [message];
 }

@@ -21,10 +21,9 @@ class AddressRepository {
 
   Future<List<AddressModel>> fetchAddresses() async {
     final res = await api.get(path: ApiConstants.addresses);
-    return _asList(res)
-        .whereType<Map<String, dynamic>>()
-        .map(AddressModel.fromJson)
-        .toList();
+    return _asList(
+      res,
+    ).whereType<Map<String, dynamic>>().map(AddressModel.fromJson).toList();
   }
 
   Future<void> addAddress(AddressModel address) =>

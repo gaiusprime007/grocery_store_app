@@ -102,7 +102,7 @@ class AppTypography {
   // Additional Custom Text Styles
   static TextStyle get buttonLarge => textTheme.labelLarge!.copyWith(
     fontSize: 15,
-    fontWeight: FontWeight.w600,
+    fontWeight: FontWeight.w400,
   );
   
   static TextStyle get caption => textTheme.bodySmall!.copyWith(

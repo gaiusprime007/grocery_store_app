@@ -38,7 +38,8 @@ class AdminProductsError extends AdminProductsState {
 
 /// Manages the admin product catalogue (the core "upload your products" flow).
 class AdminProductsCubit extends Cubit<AdminProductsState> {
-  AdminProductsCubit({required this.repo}) : super(const AdminProductsLoading());
+  AdminProductsCubit({required this.repo})
+    : super(const AdminProductsLoading());
 
   final AdminRepository repo;
 
@@ -66,8 +67,13 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
   Future<bool> _mutate(Future<void> Function() action) async {
     final current = state;
     if (current is AdminProductsLoaded) {
-      emit(AdminProductsLoaded(current.products, current.categories,
-          isMutating: true));
+      emit(
+        AdminProductsLoaded(
+          current.products,
+          current.categories,
+          isMutating: true,
+        ),
+      );
     }
     try {
       await action();

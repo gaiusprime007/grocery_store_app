@@ -59,4 +59,3 @@ class FailedToLoadProductDetails extends ProductDetailsState {
   @override
   List<Object?> get props => [message];
 }
-

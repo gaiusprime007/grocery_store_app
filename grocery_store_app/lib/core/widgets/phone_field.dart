@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../theme/theme_x.dart';
 import 'package:flutter/services.dart';
 
-import '../../constants/app_colors.dart';
 import '../utils/phone.dart';
 
 /// Reusable Ghana phone input: fixed `+233` prefix, a 9-digit hint, and live
@@ -32,14 +32,14 @@ class PhoneField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         hintText: '24 123 4567',
-        prefixIcon: const Padding(
+        prefixIcon: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           child: Text(
             '${Phone.dialCode}  ',
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w400,
+              color: context.textPrimary,
             ),
           ),
         ),

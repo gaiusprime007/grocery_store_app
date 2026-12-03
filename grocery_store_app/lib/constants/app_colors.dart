@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Primary Color Palette
-  static const Color primary = Color.fromARGB(255, 38, 156, 49);
-  static const Color primaryDark = Color(0xFF0052CC);
-  static const Color primaryLight = Color(0xFF3385FF);
+  // Primary Color Palette — GroceryStore (Figma "soft green" brand).
+  static const Color primary = Color(0xFF3EAB70); // buttons / brand
+  static const Color primaryDark = Color(0xFF1F7A3E); // emphasis / leaf
+  static const Color primaryLight = Color(0xFF74C49A); // soft accents
+  static const Color mint = Color(0xFFE7F6EC); // logo circle / badge bg
 
   // Secondary Color Palette
   static const Color secondary = Color.fromARGB(255, 217, 219, 216);
@@ -38,6 +39,19 @@ class AppColors {
 
   // Elevation Overlays
   static const Color elevationOverlay = Color(0x0A000000);
+
+  // ─── Dark theme palette ────────────────────────────────────────────────────
+  // White surfaces become black and text becomes white; the brand green is
+  // deliberately unchanged so it reads identically in both themes.
+  static const Color darkBackground = Color(0xFF000000);
+  /// Cards/sheets sit a touch above pure black so edges stay visible.
+  static const Color darkSurface = Color(0xFF121212);
+  static const Color darkSurfaceHigh = Color(0xFF1C1C1E);
+  static const Color darkTextPrimary = Color(0xFFFFFFFF);
+  static const Color darkTextSecondary = Color(0xFFB5B5B5);
+  static const Color darkTextDisabled = Color(0xFF6E6E6E);
+  static const Color darkBorder = Color(0xFF2C2C2E);
+  static const Color darkDivider = Color(0xFF242426);
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(

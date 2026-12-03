@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'dart:async';
+
+import '../../notifications/data/notification_stream.dart';
 import 'package:flutter_api_services/flutter_api_services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,12 +34,36 @@ class OrdersError extends OrdersState {
 }
 
 class OrdersCubit extends Cubit<OrdersState> {
-  OrdersCubit({required this.repo}) : super(const OrdersLoading());
+  OrdersCubit({required this.repo, this.liveStream})
+    : super(const OrdersLoading()) {
+    // The shell keeps this tab alive in an IndexedStack, so without this the
+    // list is fetched once and then shows a stale status forever — a card
+    // could say "Awaiting confirmation" while the order had moved on.
+    if (liveStream != null) {
+      liveStream!.connect();
+      _live = liveStream!.events
+          .where((e) => e.kind == 'order_status')
+          .listen((_) => load(silent: true));
+    }
+  }
 
   final OrderRepository repo;
 
-  Future<void> load() async {
-    emit(const OrdersLoading());
+  /// Live order-status events. Optional so tests need no socket.
+  final NotificationStream? liveStream;
+
+  StreamSubscription<LiveNotification>? _live;
+
+  @override
+  Future<void> close() {
+    _live?.cancel();
+    return super.close();
+  }
+
+  /// [silent] refreshes in place, without flashing the spinner over a list
+  /// that is already on screen.
+  Future<void> load({bool silent = false}) async {
+    if (!silent) emit(const OrdersLoading());
     try {
       emit(OrdersLoaded(await repo.fetchOrders()));
     } on ApiException catch (e) {

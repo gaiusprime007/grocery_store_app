@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/skeleton.dart';
+import '../../../core/theme/theme_x.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../constants/app_colors.dart';
@@ -31,7 +33,7 @@ class AdminCategoriesScreen extends StatelessWidget {
           },
           builder: (context, state) {
             if (state is AdminCategoriesLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return const SkeletonList(itemCount: 4);
             }
             if (state is AdminCategoriesError) {
               return EmptyState(
@@ -67,14 +69,34 @@ class AdminCategoriesScreen extends StatelessWidget {
   Widget _row(BuildContext context, CategoryModel c) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.border),
       ),
       child: ListTile(
-        leading: AppImage(url: c.imageUrl, width: 44, height: 44, radius: 8),
-        title: Text(c.name ?? '—',
-            style: const TextStyle(fontWeight: FontWeight.w600)),
+        // Categories no longer carry an image — a letter tile keeps the row
+        // aligned without one.
+        leading: Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            (c.name ?? '?').characters.first.toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 17,
+            ),
+          ),
+        ),
+        title: Text(
+          c.name ?? '—',
+          style: const TextStyle(fontWeight: FontWeight.w400),
+        ),
         subtitle: c.description != null ? Text(c.description!) : null,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -101,37 +123,40 @@ class AdminCategoriesScreen extends StatelessWidget {
     final cubit = context.read<AdminCategoriesCubit>();
     final name = TextEditingController(text: category?.name ?? '');
     final desc = TextEditingController(text: category?.description ?? '');
-    final image = TextEditingController(text: category?.imageUrl ?? '');
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetCtx) => Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 20, 20, MediaQuery.of(sheetCtx).viewInsets.bottom + 20),
+          20,
+          20,
+          20,
+          MediaQuery.of(sheetCtx).viewInsets.bottom + 20,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(category == null ? 'New category' : 'Edit category',
-                style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(
+              category == null ? 'New category' : 'Edit category',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+            ),
             const SizedBox(height: 16),
             TextField(
-                controller: name,
-                decoration: const InputDecoration(labelText: 'Name')),
+              controller: name,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
             const SizedBox(height: 12),
             TextField(
-                controller: desc,
-                decoration: const InputDecoration(labelText: 'Description')),
-            const SizedBox(height: 12),
-            TextField(
-                controller: image,
-                decoration: const InputDecoration(labelText: 'Image URL')),
+              controller: desc,
+              decoration: const InputDecoration(labelText: 'Description'),
+            ),
+
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () async {
@@ -140,9 +165,6 @@ class AdminCategoriesScreen extends StatelessWidget {
                   id: category?.id,
                   name: name.text.trim(),
                   description: desc.text.trim(),
-                  imageUrl: image.text.trim().isEmpty
-                      ? null
-                      : image.text.trim(),
                 );
                 final ok = category == null
                     ? await cubit.create(model)

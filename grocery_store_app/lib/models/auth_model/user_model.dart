@@ -22,6 +22,17 @@ class UserModel extends Equatable {
   final String? createdAt;
   final UserRole role;
 
+  /// Business name for role='farm' accounts (backend column `farm_name`).
+  final String? farmName;
+
+  /// Branch name when this farm is one site of a larger operation, and the
+  /// name customers actually see ("Green Acres - East Legon"). The backend
+  /// generates [serverFarmDisplayName], so every screen shows it identically.
+  final String? branchName;
+  final bool isBranch;
+  final String? location;
+  final String? serverFarmDisplayName;
+
   const UserModel({
     this.id,
     this.phoneNumber,
@@ -30,6 +41,11 @@ class UserModel extends Equatable {
     this.lastName,
     this.createdAt,
     this.role = UserRole.customer,
+    this.farmName,
+    this.branchName,
+    this.isBranch = false,
+    this.location,
+    this.serverFarmDisplayName,
   });
 
   String get fullName {
@@ -38,6 +54,20 @@ class UserModel extends Equatable {
   }
 
   bool get isAdmin => role == UserRole.admin;
+
+  /// What a farm should be called — the backend's branch-aware display name
+  /// when present, then the plain business name, then the person's name.
+  String get farmDisplayName {
+    final server = serverFarmDisplayName?.trim();
+    if (server != null && server.isNotEmpty) return server;
+    if (farmName != null && farmName!.trim().isNotEmpty) {
+      final branch = branchName?.trim();
+      return (branch != null && branch.isNotEmpty)
+          ? '${farmName!.trim()} - $branch'
+          : farmName!;
+    }
+    return fullName;
+  }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
@@ -48,6 +78,11 @@ class UserModel extends Equatable {
       lastName: json['last_name'] as String?,
       createdAt: json['created_at'] as String?,
       role: _parseRole(json),
+      farmName: json['farm_name'] as String?,
+      branchName: json['branch_name'] as String?,
+      isBranch: json['is_branch'] == true,
+      location: json['location'] as String?,
+      serverFarmDisplayName: json['farm_display_name'] as String?,
     );
   }
 
@@ -60,8 +95,9 @@ class UserModel extends Equatable {
           : UserRole.customer;
     }
     final raw = json[AppConfig.adminRoleClaim]?.toString().toLowerCase();
-    if (raw == AppConfig.adminRoleValue.toLowerCase()) return UserRole.admin;
-    // Some backends expose a boolean flag instead.
+    // In this app both a 'farm' (seller) and a platform 'admin' see the
+    // management (admin) UI; only 'customer' sees the shopper UI.
+    if (raw == 'admin' || raw == 'farm') return UserRole.admin;
     if (json['is_admin'] == true) return UserRole.admin;
     return UserRole.customer;
   }
@@ -73,6 +109,12 @@ class UserModel extends Equatable {
     'first_name': firstName,
     'last_name': lastName,
     'created_at': createdAt,
+    if (farmName != null) 'farm_name': farmName,
+    if (branchName != null) 'branch_name': branchName,
+    if (isBranch) 'is_branch': true,
+    if (location != null) 'location': location,
+    if (serverFarmDisplayName != null)
+      'farm_display_name': serverFarmDisplayName,
   };
 
   UserModel copyWith({
@@ -83,6 +125,11 @@ class UserModel extends Equatable {
     String? lastName,
     String? createdAt,
     UserRole? role,
+    String? farmName,
+    String? branchName,
+    bool? isBranch,
+    String? location,
+    String? serverFarmDisplayName,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -92,9 +139,28 @@ class UserModel extends Equatable {
       lastName: lastName ?? this.lastName,
       createdAt: createdAt ?? this.createdAt,
       role: role ?? this.role,
+      farmName: farmName ?? this.farmName,
+      // These were missing, so any copyWith (e.g. the local-role override on
+      // sign-in) silently dropped the branch and the display name with it.
+      branchName: branchName ?? this.branchName,
+      isBranch: isBranch ?? this.isBranch,
+      location: location ?? this.location,
+      serverFarmDisplayName:
+          serverFarmDisplayName ?? this.serverFarmDisplayName,
     );
   }
 
   @override
-  List<Object?> get props => [id, phoneNumber, email, firstName, lastName, role];
+  List<Object?> get props => [
+    id,
+    phoneNumber,
+    email,
+    firstName,
+    lastName,
+    role,
+    farmName,
+    branchName,
+    isBranch,
+    location,
+  ];
 }

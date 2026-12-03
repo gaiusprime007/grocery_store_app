@@ -38,10 +38,10 @@ class AppConfig {
   /// The value of [adminRoleClaim] that means "admin / farm-store owner".
   static const String adminRoleValue = 'admin';
 
-  /// DEV ONLY — force a role regardless of the backend response so the admin
-  /// dashboard is fully demonstrable. Set to `null` for production behaviour,
-  /// `'admin'` or `'customer'` to force.
-  static const String? devForceRole = 'admin';
+  /// DEV ONLY — force a role regardless of the backend response. Now that the
+  /// backend returns a real `role` on /users/me, keep this `null` so routing
+  /// follows the signed-in account. Set `'admin'` or `'customer'` only to demo.
+  static const String? devForceRole = null;
 
   // ─── Caching ───────────────────────────────────────────────────────────────
   /// How long cached catalogue data (products/categories) stays fresh.

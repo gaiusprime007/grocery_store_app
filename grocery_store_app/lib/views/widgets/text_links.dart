@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme_x.dart';
 
 import 'package:grocery_store_app/constants/app_colors.dart';
 
@@ -24,8 +25,8 @@ class HyperlinkWidget extends StatelessWidget {
         Text(
           caption ?? '',
           style: TextStyle(
-            color: AppColors.textSecondary,
-            fontWeight: FontWeight.w500,
+            color: context.textSecondary,
+            fontWeight: FontWeight.w400,
             fontSize: 16,
           ),
         ),
@@ -36,7 +37,7 @@ class HyperlinkWidget extends StatelessWidget {
             label,
             style: TextStyle(
               color: Colors.green,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w400,
               fontSize: 16,
             ),
           ),

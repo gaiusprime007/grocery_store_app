@@ -27,14 +27,15 @@ class AdminRepository {
   // ─── Products ────────────────────────────────────────────────────────────
   Future<List<ProductModel>> fetchProducts() async {
     final res = await api.get(path: ApiConstants.adminProducts);
-    return _asList(res, ['products'])
-        .whereType<Map<String, dynamic>>()
-        .map(ProductModel.fromJson)
-        .toList();
+    return _asList(res, [
+      'products',
+    ]).whereType<Map<String, dynamic>>().map(ProductModel.fromJson).toList();
   }
 
-  Future<void> createProduct(ProductModel product) =>
-      api.post(path: ApiConstants.adminProducts, body: product.toCreateJson());
+  Future<void> createProduct(ProductModel product) => api.post(
+    path: ApiConstants.adminProductCreate,
+    body: product.toCreateJson(),
+  );
 
   Future<void> updateProduct(String id, ProductModel product) => api.patch(
     path: ApiConstants.adminProductById(id),
@@ -47,17 +48,18 @@ class AdminRepository {
   // ─── Categories ────────────────────────────────────────────────────────
   Future<List<CategoryModel>> fetchCategories() async {
     final res = await api.get(path: ApiConstants.categories);
-    return _asList(res, ['categories'])
-        .whereType<Map<String, dynamic>>()
-        .map(CategoryModel.fromJson)
-        .toList();
+    return _asList(res, [
+      'categories',
+    ]).whereType<Map<String, dynamic>>().map(CategoryModel.fromJson).toList();
   }
 
   Future<void> createCategory(CategoryModel category) =>
       api.post(path: ApiConstants.categories, body: category.toJson());
 
-  Future<void> updateCategory(String id, CategoryModel category) =>
-      api.patch(path: ApiConstants.adminCategoryById(id), body: category.toJson());
+  Future<void> updateCategory(String id, CategoryModel category) => api.patch(
+    path: ApiConstants.adminCategoryById(id),
+    body: category.toJson(),
+  );
 
   Future<void> deleteCategory(String id) =>
       api.delete(path: ApiConstants.adminCategoryById(id));
@@ -78,15 +80,18 @@ class AdminRepository {
         body: {'product_id': productId, 'quantity': quantity},
       );
 
-  /// Relative adjustment (`PATCH /inventory/admin/{productId}`).
+  /// Relative adjustment (`PATCH /inventory/admin/{productId}/adjust`).
+  ///
+  /// The backend field is `delta`; sending `adjustment` was rejected as a
+  /// missing number even once the path was right.
   Future<void> adjustStock({
     required String productId,
     required int adjustment,
     String? reason,
   }) => api.patch(
-    path: ApiConstants.adminInventoryByProduct(productId),
+    path: ApiConstants.adminInventoryAdjust(productId),
     body: {
-      'adjustment': adjustment,
+      'delta': adjustment,
       if (reason != null && reason.isNotEmpty) 'reason': reason,
     },
   );
@@ -94,14 +99,13 @@ class AdminRepository {
   // ─── Orders ──────────────────────────────────────────────────────────────
   Future<List<OrdersModel>> fetchOrders() async {
     final res = await api.get(path: ApiConstants.adminOrders);
-    return _asList(res, ['orders'])
-        .whereType<Map<String, dynamic>>()
-        .map(OrdersModel.fromJson)
-        .toList();
+    return _asList(res, [
+      'orders',
+    ]).whereType<Map<String, dynamic>>().map(OrdersModel.fromJson).toList();
   }
 
   Future<void> updateOrderStatus(String id, OrderStatus status) => api.patch(
-    path: ApiConstants.adminOrderById(id),
+    path: ApiConstants.adminOrderStatus(id),
     body: {'status': status.api},
   );
 }

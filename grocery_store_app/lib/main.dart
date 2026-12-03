@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'app.dart';
@@ -14,6 +15,21 @@ Future<void> main() async {
 
   // Visibility: log every bloc transition + every API request/response.
   Bloc.observer = const LoggingBlocObserver();
+
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // Only transparency is set globally now. Status-bar glyph brightness is
+  // decided per theme (see AppTheme.light/dark `systemOverlayStyle`), because
+  // the app is no longer light-only — pinning dark glyphs here left them
+  // invisible against the dark theme's black.
+  //   statusBarIconBrightness: Brightness.dark, // Android
+  //   statusBarBrightness: Brightness.light, // iOS
+  //   systemNavigationBarIconBrightness: Brightness.dark,
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    ),
+  );
 
   await setupLocator();
   log.i('🚀 GroceryStore starting — locator ready');

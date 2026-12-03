@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/theme_x.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../constants/app_colors.dart';
 import '../../../core/di/locator.dart';
 import '../../../core/responsive/responsive.dart';
 import '../../../core/utils/phone.dart';
+import '../../../core/widgets/leaf_logo.dart';
 import '../../../core/widgets/phone_field.dart';
 import '../../../views/widgets/button.dart';
-import '../../../views/widgets/header.dart';
-import '../../../views/widgets/logo.dart';
 import '../../../views/widgets/text_links.dart';
 import '../cubit/login_cubit.dart';
 import 'register.dart';
@@ -38,23 +37,41 @@ class _LoginView extends StatefulWidget {
 class _LoginViewState extends State<_LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _phone = TextEditingController();
+  final _email = TextEditingController();
+
+  /// Phone is the account's identity and the default way in. Email is the
+  /// alternate route for someone who has changed SIM, is out of signal range,
+  /// or simply remembers their email — it resolves to the same account.
+  bool _useEmail = false;
 
   @override
   void dispose() {
     _phone.dispose();
+    _email.dispose();
     super.dispose();
+  }
+
+  String? _emailV(String? v) {
+    final value = (v ?? '').trim();
+    if (value.isEmpty) return 'Required';
+    final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value);
+    return ok ? null : 'Enter a valid email';
   }
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
+    if (_useEmail) {
+      context.read<LoginCubit>().requestOtp('', email: _email.text.trim());
+      return;
+    }
     context.read<LoginCubit>().requestOtp(Phone.toE164(_phone.text));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.surface,
       body: SafeArea(
         child: BlocConsumer<LoginCubit, LoginState>(
           listenWhen: (p, c) => c is LoginOtpSent || c is LoginFailure,
@@ -64,6 +81,7 @@ class _LoginViewState extends State<_LoginView> {
                 MaterialPageRoute(
                   builder: (_) => VerifyOtpScreen(
                     phoneNumber: state.phoneNumber,
+                    emailLogin: state.emailLogin,
                     devOtp: state.devOtp,
                   ),
                 ),
@@ -88,26 +106,52 @@ class _LoginViewState extends State<_LoginView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 20),
-                      const Logo(
-                        imageUrl: 'assets/images/logo_main.png',
-                        radius: 64,
+                      const LeafLogo(size: 104),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Welcome to\nGrocery Store',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700,
+                          color: context.textPrimary,
+                        ),
                       ),
-                      const SizedBox(height: 16),
-                      const HeaderWidget(
-                        label: 'GroceryStore',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      const SizedBox(height: 6),
-                      const Text(
+                      const SizedBox(height: 10),
+                      Text(
                         'Fresh farm products delivered to your door',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.textSecondary),
+                        style: TextStyle(
+                          color: context.textSecondary,
+                          fontSize: 15,
+                        ),
                       ),
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 36),
                       Form(
                         key: _formKey,
-                        child: PhoneField(controller: _phone),
+                        child: _useEmail
+                            ? TextFormField(
+                                controller: _email,
+                                keyboardType: TextInputType.emailAddress,
+                                autofillHints: const [AutofillHints.email],
+                                validator: _emailV,
+                                decoration: const InputDecoration(
+                                  labelText: 'Email',
+                                ),
+                              )
+                            : PhoneField(controller: _phone),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: loading
+                            ? null
+                            : () => setState(() => _useEmail = !_useEmail),
+                        child: Text(
+                          _useEmail
+                              ? 'Use my phone number instead'
+                              : 'Use my email instead',
+                        ),
                       ),
                       const SizedBox(height: 28),
                       CustomButton(
@@ -119,11 +163,13 @@ class _LoginViewState extends State<_LoginView> {
                         ),
                       ),
                       const SizedBox(height: 18),
-                      const Text(
-                        "We'll text you a one-time code to sign in.",
+                      Text(
+                        _useEmail
+                            ? "We'll email you a one-time code to sign in."
+                            : "We'll text you a one-time code to sign in.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: AppColors.textDisabled,
+                          color: context.textDisabled,
                           fontSize: 12,
                         ),
                       ),

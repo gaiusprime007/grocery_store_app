@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-sealed class RegisterState  extends Equatable{
-    @override
+sealed class RegisterState extends Equatable {
+  @override
   List<Object?> get props => [];
 }
 
@@ -17,6 +17,6 @@ class RegistrationFailed extends RegisterState {
   final String message;
   RegistrationFailed(this.message);
 
-    @override
+  @override
   List<Object?> get props => [message];
 }

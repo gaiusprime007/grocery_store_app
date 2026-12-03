@@ -1,4 +1,5 @@
 import 'package:flutter_api_services/flutter_api_services.dart';
+import '../../../models/delivery/delivery_zone.dart';
 
 import '../../../constants/api_constants.dart';
 import '../../../core/config/app_config.dart';
@@ -18,7 +19,11 @@ class ProductRepository {
     final data = res.data;
     if (data is List) return data;
     if (data is Map<String, dynamic>) {
-      final inner = data['data'] ?? data['items'] ?? data['products'];
+      final inner =
+          data['products'] ??
+          data['categories'] ??
+          data['data'] ??
+          data['items'];
       if (inner is List) return inner;
     }
     return const [];
@@ -42,10 +47,9 @@ class ProductRepository {
           'limit': '$limit',
         },
       );
-      final products = _asListPayload(res)
-          .whereType<Map<String, dynamic>>()
-          .map(ProductModel.fromJson)
-          .toList();
+      final products = _asListPayload(
+        res,
+      ).whereType<Map<String, dynamic>>().map(ProductModel.fromJson).toList();
       if (isFirstUnfiltered) {
         await store.cacheJson(
           CacheKeys.products,
@@ -70,6 +74,29 @@ class ProductRepository {
     }
   }
 
+  /// The product, plus whether its farm delivers to the signed-in customer's
+  /// address. `delivery` is null when signed out — the page then shows no
+  /// tag at all rather than claiming availability it can't know.
+  ///
+  /// `requiresAuth` is false so the page still works signed out; the backend
+  /// reads the token when one is present and returns the tag then.
+  Future<({ProductModel product, DeliveryTag? delivery})> fetchProductWithDelivery(
+    String id,
+  ) async {
+    final res = await api.get(path: ApiConstants.productById(id));
+    final data = res.data;
+    final map = data is Map<String, dynamic>
+        ? (data['product'] as Map<String, dynamic>? ??
+              data['data'] as Map<String, dynamic>? ??
+              data)
+        : <String, dynamic>{};
+    final raw = data is Map<String, dynamic> ? data['delivery'] : null;
+    return (
+      product: ProductModel.fromJson(map),
+      delivery: raw is Map<String, dynamic> ? DeliveryTag.fromJson(raw) : null,
+    );
+  }
+
   Future<ProductModel> fetchProduct(String id) async {
     final res = await api.get(
       path: ApiConstants.productById(id),
@@ -77,7 +104,9 @@ class ProductRepository {
     );
     final data = res.data;
     final map = data is Map<String, dynamic>
-        ? (data['data'] as Map<String, dynamic>? ?? data)
+        ? (data['product'] as Map<String, dynamic>? ??
+              data['data'] as Map<String, dynamic>? ??
+              data)
         : <String, dynamic>{};
     return ProductModel.fromJson(map);
   }
@@ -88,10 +117,9 @@ class ProductRepository {
         path: ApiConstants.categories,
         requiresAuth: false,
       );
-      final categories = _asListPayload(res)
-          .whereType<Map<String, dynamic>>()
-          .map(CategoryModel.fromJson)
-          .toList();
+      final categories = _asListPayload(
+        res,
+      ).whereType<Map<String, dynamic>>().map(CategoryModel.fromJson).toList();
       await store.cacheJson(
         CacheKeys.categories,
         categories.map((c) => c.toJson()).toList(),

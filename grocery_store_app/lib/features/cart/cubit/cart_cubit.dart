@@ -55,6 +55,10 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
+  /// Clears the in-memory cart on logout so the badge/screen don't briefly
+  /// show the previous user's items before the next login loads a fresh one.
+  void reset() => emit(const CartLoading());
+
   Future<void> addItem(String productId, {int quantity = 1}) =>
       _mutate(() => repo.addItem(productId: productId, quantity: quantity));
 

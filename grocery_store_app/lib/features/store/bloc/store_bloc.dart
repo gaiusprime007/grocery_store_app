@@ -36,8 +36,7 @@ class StoreBloc extends Bloc<StoreEvent, StoreState> {
   }) async {
     _page = 1;
     try {
-      final categories =
-          knownCategories ?? await repo.fetchCategories();
+      final categories = knownCategories ?? await repo.fetchCategories();
       final products = await repo.fetchProducts(
         categoryId: categoryId,
         page: _page,

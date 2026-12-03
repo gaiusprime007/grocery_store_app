@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart' show CircularProgressIndicator;
+import '../../core/theme/theme_x.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../constants/app_colors.dart';
 
 class CustomProgressIndicator extends StatelessWidget {
  
@@ -17,7 +17,7 @@ class CustomProgressIndicator extends StatelessWidget {
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.background,
+                              context.surface,
                             ),
                           ),
                         );

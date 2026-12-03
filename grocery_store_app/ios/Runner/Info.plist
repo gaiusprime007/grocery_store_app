@@ -26,6 +26,27 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>192.168.100.207</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>GroceryStore needs camera access so you can photograph or film your produce when listing a product.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connects to the Grocery Store development server running on your computer.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>GroceryStore needs microphone access to record audio when you film a product video.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>GroceryStore needs photo library access so you can attach existing photos and videos of your produce to a listing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

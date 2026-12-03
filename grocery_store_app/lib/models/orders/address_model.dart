@@ -7,6 +7,7 @@ import 'package:equatable/equatable.dart';
 class AddressModel extends Equatable {
   final String? id;
   final String? userId;
+  final String? label;
   final String? street;
   final String? city;
   final String? state;
@@ -17,6 +18,7 @@ class AddressModel extends Equatable {
   const AddressModel({
     this.id,
     this.userId,
+    this.label,
     this.street,
     this.city,
     this.state,
@@ -36,28 +38,30 @@ class AddressModel extends Equatable {
     return AddressModel(
       id: json['id']?.toString(),
       userId: json['user_id']?.toString(),
+      label: json['label'] as String?,
       street: json['street'] as String?,
       city: json['city'] as String?,
-      state: json['state'] as String?,
+      // Backend column is `region`; the app UI calls it "State / Region".
+      state: (json['state'] ?? json['region']) as String?,
       postalCode: json['postal_code'] as String?,
       country: json['country'] as String?,
       isDefault: json['is_default'] == true,
     );
   }
 
-  /// Body for `POST /addresses`.
+  /// Body for `POST /addresses` — the backend expects `region` (not `state`).
   Map<String, dynamic> toJson() => {
     'street': street,
     'city': city,
-    'state': state,
+    if (state != null) 'region': state,
     if (postalCode != null) 'postal_code': postalCode,
-    'country': country,
     'is_default': isDefault,
   };
 
   AddressModel copyWith({
     String? id,
     String? userId,
+    String? label,
     String? street,
     String? city,
     String? state,
@@ -68,6 +72,7 @@ class AddressModel extends Equatable {
     return AddressModel(
       id: id ?? this.id,
       userId: userId ?? this.userId,
+      label: label ?? this.label,
       street: street ?? this.street,
       city: city ?? this.city,
       state: state ?? this.state,
@@ -78,6 +83,15 @@ class AddressModel extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [id, userId, street, city, state, postalCode, country, isDefault];
+  List<Object?> get props => [
+    id,
+    userId,
+    label,
+    street,
+    city,
+    state,
+    postalCode,
+    country,
+    isDefault,
+  ];
 }

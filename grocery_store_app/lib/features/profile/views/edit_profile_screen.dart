@@ -65,12 +65,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (!mounted) return;
       // Preserve the role from the active session.
       context.read<AuthBloc>().add(
-            UserLoggedIn(updated.copyWith(role: widget.user.role)),
-          );
-      Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated')),
+        UserLoggedIn(updated.copyWith(role: widget.user.role)),
       );
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
@@ -93,13 +93,18 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               _field(_first, 'First name', validator: _req),
               _field(_last, 'Last name', validator: _req),
-              _field(_email, 'Email',
-                  keyboard: TextInputType.emailAddress, validator: _emailV),
+              _field(
+                _email,
+                'Email',
+                keyboard: TextInputType.emailAddress,
+                validator: _emailV,
+              ),
               const SizedBox(height: 8),
               TextField(
                 enabled: false,
-                controller:
-                    TextEditingController(text: widget.user.phoneNumber ?? ''),
+                controller: TextEditingController(
+                  text: widget.user.phoneNumber ?? '',
+                ),
                 decoration: const InputDecoration(
                   labelText: 'Phone (cannot be changed)',
                 ),
@@ -108,8 +113,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               CustomButton(
                 onPressed: _saving ? null : _save,
                 isLoading: _saving,
-                child: const Text('Save changes',
-                    style: TextStyle(color: Colors.white)),
+                child: const Text(
+                  'Save changes',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
             ],
           ),

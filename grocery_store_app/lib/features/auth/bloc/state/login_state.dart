@@ -1,14 +1,12 @@
 import 'package:equatable/equatable.dart';
 
-sealed class LoginState extends Equatable{
- @override
+sealed class LoginState extends Equatable {
+  @override
   List<Object?> get props => [];
 }
 
 // Before state
-class LoginIdle extends LoginState {
-  
-}
+class LoginIdle extends LoginState {}
 
 // During/Processing
 class LoginSubmitted extends LoginState {}
@@ -19,6 +17,6 @@ class LoginFailed extends LoginState {
 
   LoginFailed(this.message);
 
-   @override
+  @override
   List<Object?> get props => [message];
 }

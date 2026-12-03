@@ -53,12 +53,20 @@ class ApiLogInterceptor extends ApiInterceptor {
     return s.length > 600 ? '${s.substring(0, 600)}…' : s;
   }
 
-  /// Avoid logging obvious secrets in request bodies.
+  /// Avoid logging obvious secrets in request bodies — including nested card
+  /// details, which must never touch the logs.
   Map<String, dynamic> _redact(Map<String, dynamic> body) {
-    const secret = {'otp', 'password', 'token', 'access_token', 'refresh_token'};
+    const secret = {
+      'otp', 'password', 'token', 'access_token', 'refresh_token',
+      'pin', 'number', 'cvv', 'expiry_month', 'expiry_year', 'card',
+    };
     return {
       for (final e in body.entries)
-        e.key: secret.contains(e.key.toLowerCase()) ? '•••' : e.value,
+        e.key: secret.contains(e.key.toLowerCase())
+            ? '•••'
+            : e.value is Map<String, dynamic>
+                ? _redact(e.value as Map<String, dynamic>)
+                : e.value,
     };
   }
 }

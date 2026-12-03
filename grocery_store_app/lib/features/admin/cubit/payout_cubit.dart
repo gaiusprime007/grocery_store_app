@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../models/payments/payout_bank.dart';
 import '../../../models/payments/payout_method_model.dart';
 import '../data/payout_repository.dart';
 
@@ -51,4 +52,18 @@ class PayoutCubit extends Cubit<PayoutState> {
 
   Future<void> setDefault(String id) async =>
       emit(PayoutLoaded(await repo.setDefault(id)));
+
+  /// Lookups used by the add form. They don't change list state, so they
+  /// return rather than emit.
+  Future<List<PayoutBank>> banks(String type) => repo.banks(type);
+
+  Future<String> resolveAccountName({
+    required String accountNumber,
+    required String bankCode,
+    required String type,
+  }) => repo.resolveAccountName(
+    accountNumber: accountNumber,
+    bankCode: bankCode,
+    type: type,
+  );
 }

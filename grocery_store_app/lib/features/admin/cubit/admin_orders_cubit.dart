@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'dart:async';
+
+import '../../notifications/data/notification_stream.dart';
 import 'package:flutter_api_services/flutter_api_services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,12 +44,33 @@ class AdminOrdersError extends AdminOrdersState {
 
 /// Admin order fulfilment — list all orders, advance their status.
 class AdminOrdersCubit extends Cubit<AdminOrdersState> {
-  AdminOrdersCubit({required this.repo}) : super(const AdminOrdersLoading());
+  AdminOrdersCubit({required this.repo, this.liveStream})
+    : super(const AdminOrdersLoading()) {
+    // New orders and status moves arrive live, so a farm watching this screen
+    // sees them without pulling to refresh.
+    if (liveStream != null) {
+      liveStream!.connect();
+      _live = liveStream!.events
+          .where((e) => e.kind == 'order_status')
+          .listen((_) => load(silent: true));
+    }
+  }
 
   final AdminRepository repo;
 
-  Future<void> load() async {
-    emit(const AdminOrdersLoading());
+  /// Live order-status events. Optional so tests need no socket.
+  final NotificationStream? liveStream;
+
+  StreamSubscription<LiveNotification>? _live;
+
+  @override
+  Future<void> close() {
+    _live?.cancel();
+    return super.close();
+  }
+
+  Future<void> load({bool silent = false}) async {
+    if (!silent) emit(const AdminOrdersLoading());
     try {
       emit(AdminOrdersLoaded(await repo.fetchOrders()));
     } on ApiException catch (e) {

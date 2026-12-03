@@ -62,8 +62,9 @@ class _AddAddressViewState extends State<_AddAddressView> {
       final state = context.read<AddressCubit>().state;
       if (state is AddressError) {
         setState(() => _saving = false);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(state.message)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(state.message)));
       } else {
         Navigator.of(context).pop(true);
       }
@@ -95,8 +96,10 @@ class _AddAddressViewState extends State<_AddAddressView> {
               CustomButton(
                 onPressed: _saving ? null : _save,
                 isLoading: _saving,
-                child: const Text('Save address',
-                    style: TextStyle(color: Colors.white)),
+                child: const Text(
+                  'Save address',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
             ],
           ),

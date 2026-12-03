@@ -16,8 +16,11 @@ class AuthRepository {
   final ApiClient api;
   final LocalStore store;
 
-  /// Helper: unwrap `{ data: ... }` envelopes or use the top-level map.
+  /// Helper: pull the user object out of the backend envelope. The API returns
+  /// `{ success, user: {...} }`; some endpoints use `{ data: {...} }`.
   Map<String, dynamic> _unwrap(Map<String, dynamic> body) {
+    final user = body['user'];
+    if (user is Map<String, dynamic>) return user;
     final data = body['data'];
     return data is Map<String, dynamic> ? data : body;
   }
@@ -44,12 +47,21 @@ class AuthRepository {
     return local != null ? user.copyWith(role: local) : user;
   }
 
-  /// Step 1 — request an OTP for [phoneNumber].
-  Future<OtpRequestResult> requestOtp(String phoneNumber) async {
+  /// Step 1 — request a sign-in code.
+  ///
+  /// By phone number, or by [email] as an alternate route into the same
+  /// account. The account is still identified by its phone number server-side;
+  /// email just resolves to it, so the code and the verify step are identical
+  /// either way.
+  Future<OtpRequestResult> requestOtp(
+    String phoneNumber, {
+    String? email,
+  }) async {
+    final byEmail = email != null && email.isNotEmpty;
     final res = await api.post(
       path: ApiConstants.requestOtp,
       requiresAuth: false,
-      body: {'phone_number': phoneNumber},
+      body: byEmail ? {'email': email} : {'phone_number': phoneNumber},
     );
     final result = OtpRequestResult.fromJson(res.asMap);
     if (!res.isSuccess || !result.success) {
@@ -64,14 +76,48 @@ class AuthRepository {
 
   /// Step 2 — verify [otp] for [phoneNumber]. On success, persists the JWT and
   /// caches the user, then returns the authenticated [UserModel].
+  ///
+  /// On sign-up the registration screen also passes the chosen account type and
+  /// profile; the backend applies them and returns the correct role.
   Future<UserModel> verifyOtp({
     required String phoneNumber,
     required String otp,
+
+    /// Set when the code was requested by email: the client has no phone
+    /// number to send back, so the server resolves the account from this.
+    String? emailLogin,
+    UserRole? accountRole,
+    String? firstName,
+    String? lastName,
+    String? email,
+    String? farmName,
+    String? ownerName,
+    String? location,
+    bool isBranch = false,
+    String? branchName,
   }) async {
     final res = await api.post(
       path: ApiConstants.verifyOtp,
       requiresAuth: false,
-      body: {'phone_number': phoneNumber, 'otp': otp},
+      body: {
+        if (emailLogin != null && emailLogin.isNotEmpty)
+          'email_login': emailLogin
+        else
+          'phone_number': phoneNumber,
+        'otp': otp,
+        // 'farm' = seller, 'user' = shopper (backend maps to role).
+        if (accountRole != null)
+          'account_type': accountRole == UserRole.admin ? 'farm' : 'user',
+        if (firstName != null && firstName.isNotEmpty) 'first_name': firstName,
+        if (lastName != null && lastName.isNotEmpty) 'last_name': lastName,
+        if (email != null && email.isNotEmpty) 'email': email,
+        if (farmName != null && farmName.isNotEmpty) 'farm_name': farmName,
+        if (ownerName != null && ownerName.isNotEmpty) 'owner_name': ownerName,
+        if (location != null && location.isNotEmpty) 'location': location,
+        if (isBranch) 'is_branch': true,
+        if (branchName != null && branchName.isNotEmpty)
+          'branch_name': branchName,
+      },
     );
     final auth = AuthResponseModel.fromJson(res.asMap);
     if (!res.isSuccess || !auth.success || auth.token == null) {
@@ -82,7 +128,7 @@ class AuthRepository {
       );
     }
 
-    await api.saveTokens(accessToken: auth.token!, );
+    await api.saveTokens(accessToken: auth.token!);
 
     final user = _withRole(
       auth.user ?? const UserModel(), // verify usually embeds the user

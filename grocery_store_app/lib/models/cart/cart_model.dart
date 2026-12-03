@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../core/utils/parse.dart';
 
 import 'cart_items_model.dart';
 
@@ -30,7 +31,9 @@ class CartModel extends Equatable {
     return CartModel(
       id: map['id']?.toString(),
       items: _parseItems(rawItems),
-      totalAmount: (map['total_amount'] as num?)?.toDouble(),
+      // NUMERIC columns arrive as strings — parse tolerantly.
+      //   totalAmount: (map['total_amount'] as num?)?.toDouble(),
+      totalAmount: asDouble(map['total_amount']),
     );
   }
 

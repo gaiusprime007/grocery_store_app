@@ -32,7 +32,7 @@ class AdminCategoriesError extends AdminCategoriesState {
 
 class AdminCategoriesCubit extends Cubit<AdminCategoriesState> {
   AdminCategoriesCubit({required this.repo})
-      : super(const AdminCategoriesLoading());
+    : super(const AdminCategoriesLoading());
 
   final AdminRepository repo;
 

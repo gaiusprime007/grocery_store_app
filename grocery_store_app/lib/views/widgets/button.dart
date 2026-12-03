@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/theme_x.dart';
 import 'package:grocery_store_app/constants/app_colors.dart';
 
 // Theme-aware button
@@ -36,7 +37,7 @@ class CustomButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             foregroundColor: AppColors.primary,
             backgroundColor: isSecondary
-                ? AppColors.background
+                ? context.surface
                 : AppColors.primary,
             disabledBackgroundColor: theme.colorScheme.onSurface.withValues(alpha: 
               0.12,
@@ -44,7 +45,7 @@ class CustomButton extends StatelessWidget {
             elevation: 0,
             shape: RoundedRectangleBorder(
               side: BorderSide(
-                color: isSecondary ? AppColors.primary : AppColors.surface,
+                color: isSecondary ? AppColors.primary : context.surface,
               ),
 
               borderRadius: BorderRadius.circular(30),
@@ -58,7 +59,7 @@ class CustomButton extends StatelessWidget {
                 )
               : DefaultTextStyle.merge(
                   style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w400,
                   ),
                   child: child,
                 ),

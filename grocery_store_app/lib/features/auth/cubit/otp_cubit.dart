@@ -50,20 +50,49 @@ class ProfileDraft {
   final String lastName;
   final String? email;
   final UserRole role;
+
+  /// Business name for seller sign-ups ([role] == [UserRole.admin]); null for
+  /// shoppers. Sent to the backend as `farm_name`.
+  final String? farmName;
+
+  /// The person who runs the farm — one field, not first/last. Required for
+  /// a farm sign-up; null for shoppers.
+  final String? ownerName;
+
+  /// Where the farm operates from — required for a farm sign-up.
+  final String? location;
+
+  /// True when this farm is one site of a larger operation. The branch name
+  /// is what distinguishes it: "Green Acres - East Legon".
+  final bool isBranch;
+  final String? branchName;
+
   const ProfileDraft({
     required this.firstName,
     required this.lastName,
     this.email,
     this.role = UserRole.customer,
+    this.farmName,
+    this.ownerName,
+    this.location,
+    this.isBranch = false,
+    this.branchName,
   });
 }
 
 class OtpCubit extends Cubit<OtpState> {
-  OtpCubit({required this.repo, required this.phoneNumber, this.draft})
-    : super(const OtpIdle());
+  OtpCubit({
+    required this.repo,
+    required this.phoneNumber,
+    this.emailLogin,
+    this.draft,
+  }) : super(const OtpIdle());
 
   final AuthRepository repo;
   final String phoneNumber;
+
+  /// Set when the code was requested by email instead of by phone.
+  final String? emailLogin;
 
   /// Present when the user came from the registration screen.
   final ProfileDraft? draft;
@@ -76,17 +105,24 @@ class OtpCubit extends Cubit<OtpState> {
     }
     emit(const OtpVerifying());
     try {
-      var user = await repo.verifyOtp(phoneNumber: phoneNumber, otp: code);
-      // New sign-up → persist the collected profile + account type (local-first).
-      if (draft != null) {
-        await repo.setLocalRole(draft!.role);
-        user = await repo.updateProfile(
-          firstName: draft!.firstName,
-          lastName: draft!.lastName,
-          email: draft!.email,
-          role: draft!.role,
-        );
-      }
+      // New sign-up → send the account type + profile so the backend sets the
+      // right role and returns it. Also remember the role locally for instant,
+      // restart-safe routing.
+      if (draft != null) await repo.setLocalRole(draft!.role);
+      final user = await repo.verifyOtp(
+        phoneNumber: phoneNumber,
+        emailLogin: emailLogin,
+        otp: code,
+        accountRole: draft?.role,
+        firstName: draft?.firstName,
+        lastName: draft?.lastName,
+        email: draft?.email,
+        farmName: draft?.farmName,
+        ownerName: draft?.ownerName,
+        location: draft?.location,
+        isBranch: draft?.isBranch ?? false,
+        branchName: draft?.branchName,
+      );
       emit(OtpVerified(user));
     } on ApiException catch (e) {
       emit(OtpFailure(e.message));
@@ -97,7 +133,8 @@ class OtpCubit extends Cubit<OtpState> {
 
   Future<void> resend() async {
     try {
-      final result = await repo.requestOtp(phoneNumber);
+      // Resend down the same channel it was first requested on.
+      final result = await repo.requestOtp(phoneNumber, email: emailLogin);
       emit(OtpResent(devOtp: result.devOtp));
     } on ApiException catch (e) {
       emit(OtpFailure(e.message));

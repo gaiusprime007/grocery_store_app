@@ -1,35 +1,36 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/theme_x.dart';
 
 import '../../../constants/app_colors.dart';
-import '../../../views/widgets/header.dart';
-import '../../../views/widgets/logo.dart';
+import '../../../core/widgets/leaf_logo.dart';
 
 /// Pure visual shown while [AuthBloc] is in `AuthUnknown` (resolving the stored
-/// token). The `AuthGate` swaps it for the right home once the session resolves.
-/// (Old version used a GetX `SplashController`; removed.)
+/// token). Matches the Figma: clean white, leaf-in-mint logo, brand name.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: context.surface,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Logo(imageUrl: 'assets/images/logo_main.png', radius: 56),
-            const SizedBox(height: 20),
-            const HeaderWidget(
-              label: 'GroceryStore',
-              fontSize: 30,
-              fontColor: Colors.white,
-              fontWeight: FontWeight.w700,
+            const LeafLogo(size: 120),
+            const SizedBox(height: 24),
+            Text(
+              'Grocery Store',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+                color: context.textPrimary,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
-              'Fresh from the farm',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+              'Fresh farm products delivered to your door',
+              style: TextStyle(color: context.textSecondary),
             ),
             const SizedBox(height: 40),
             const SizedBox(
@@ -37,7 +38,7 @@ class SplashScreen extends StatelessWidget {
               height: 26,
               child: CircularProgressIndicator(
                 strokeWidth: 2.4,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
             ),
           ],

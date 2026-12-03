@@ -25,9 +25,16 @@ class LoginOtpSent extends LoginState {
 
   /// Dev OTP echoed by the backend (no live SMS gateway) — handy for the demo.
   final String? devOtp;
-  const LoginOtpSent(this.phoneNumber, {this.devOtp});
+
+  /// Set when the code was requested by email. The verify step must send the
+  /// same identifier back, since the client never learns the phone number
+  /// behind the account.
+  final String? emailLogin;
+
+  const LoginOtpSent(this.phoneNumber, {this.devOtp, this.emailLogin});
+
   @override
-  List<Object?> get props => [phoneNumber, devOtp];
+  List<Object?> get props => [phoneNumber, devOtp, emailLogin];
 }
 
 class LoginFailure extends LoginState {
@@ -43,16 +50,29 @@ class LoginCubit extends Cubit<LoginState> {
 
   final AuthRepository repo;
 
-  Future<void> requestOtp(String phoneNumber) async {
+  /// Requests a sign-in code by phone number, or by [email] instead.
+  ///
+  /// Both routes end at the same account, so what is carried forward is
+  /// whichever identifier the code was requested with — the verify step has
+  /// to use the same one.
+  Future<void> requestOtp(String phoneNumber, {String? email}) async {
     final phone = phoneNumber.trim();
-    if (phone.isEmpty) {
-      emit(const LoginFailure('Please enter your phone number.'));
+    final mail = (email ?? '').trim();
+
+    if (mail.isEmpty && phone.isEmpty) {
+      emit(const LoginFailure('Please enter your phone number or email.'));
       return;
     }
     emit(const LoginSubmitting());
     try {
-      final result = await repo.requestOtp(phone);
-      emit(LoginOtpSent(phone, devOtp: result.devOtp));
+      final result = await repo.requestOtp(phone, email: mail);
+      emit(
+        LoginOtpSent(
+          phone,
+          devOtp: result.devOtp,
+          emailLogin: mail.isEmpty ? null : mail,
+        ),
+      );
     } on ApiException catch (e) {
       emit(LoginFailure(e.message));
     } catch (_) {
